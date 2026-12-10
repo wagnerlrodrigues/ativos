@@ -1,0 +1,7 @@
+# PulseQuant — configuração das Edge Functions.
+# O coletor é chamado pelo pg_cron com o segredo x-collector-secret,
+# não com o JWT do usuário, por isso verify_jwt = false.
+# O segredo em si é conferido dentro da função (index.ts).
+
+[functions.pulsequant-collector]
+verify_jwt = false

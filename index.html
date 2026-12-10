@@ -207,6 +207,7 @@
     <div class="border-t border-slate-800/70 bg-[#060911]/95">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3">
         <div id="macro-ticker-strip" class="flex items-center gap-4 overflow-x-auto no-scrollbar text-[11px] font-mono whitespace-nowrap py-0.5"></div>
+        <span id="live-collector-badge" class="shrink-0 hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-[10px] font-mono text-slate-400" title="Coletor Supabase: busca Brapi/BCB/RSS no servidor e entrega por Realtime">Coletor: off</span>
         <button id="btn-refresh-macro" onclick="refreshMacroFromGoogleFinance()" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-mono text-sky-300 transition" title="Atualizar índices macro via BCB, Câmbio, B3 e Google Finanças">
           <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
           <span class="hidden sm:inline">Atualizar Macro</span>
@@ -5902,6 +5903,111 @@ Retorne APENAS um JSON válido:
       renderHistoryTable();
     }
 
+    // =========================================================================
+    // 8. COLETOR SUPABASE (EDGE FUNCTION + REALTIME)
+    //    O coletor grava cotações/macro/notícias em tabelas públicas de
+    //    leitura. O front lê o snapshot ao abrir e assina as mudanças por
+    //    Realtime. Se o coletor ainda não rodou (tabelas vazias) ou o
+    //    Supabase não estiver configurado, nada quebra: o app continua
+    //    com os dados locais e com o fetch direto que já existia.
+    // =========================================================================
+    let collectorChannel = null;
+    let collectorRenderTimer = null;
+
+    function setCollectorBadge(text, live) {
+      const el = document.getElementById('live-collector-badge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'shrink-0 hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 border text-[10px] font-mono ' +
+        (live ? 'border-emerald-500/40 text-emerald-400' : 'border-slate-700/80 text-slate-400');
+    }
+
+    function applyCollectorQuote(row) {
+      if (!row || !row.ticker) return;
+      const asset = (state.marketAssets || []).find((a) => a.ticker === row.ticker);
+      if (!asset) return;
+      asset.price = Number(row.price);
+      if (row.change_day !== null && row.change_day !== undefined) asset.changeDay = Number(row.change_day);
+      if (row.min_52w) asset.min52w = Number(row.min_52w);
+      if (row.max_52w) asset.max52w = Number(row.max_52w);
+      if (row.pl) asset.plOrPvp = Number(row.pl);
+      asset.dataSource = 'Coletor Supabase (Brapi)';
+      asset.updatedAt = row.updated_at || new Date().toISOString();
+    }
+
+    function applyCollectorNews(row) {
+      if (!row || !row.link || !row.title) return;
+      const exists = (state.feedItems || []).some((f) => f.url === row.link || f.id === `collector-${row.id}`);
+      if (exists) return;
+      state.feedItems = [{
+        id: `collector-${row.id}`,
+        source: row.source || 'Coletor',
+        title: row.title,
+        content: row.summary || row.title,
+        url: row.link,
+        credibilityKey: 'tier2',
+        isLive: true,
+        date: (row.published_at || new Date().toISOString()).slice(0, 10),
+      }, ...(state.feedItems || [])].slice(0, 50);
+    }
+
+    function scheduleCollectorRender() {
+      clearTimeout(collectorRenderTimer);
+      collectorRenderTimer = setTimeout(() => { try { renderAll(); } catch (_) {} }, 400);
+    }
+
+    async function loadCollectorSnapshot() {
+      if (!supabaseClient) return false;
+      try {
+        const [quotesRes, macroRes, newsRes] = await Promise.all([
+          supabaseClient.from('pulsequant_quotes').select('*'),
+          supabaseClient.from('pulsequant_macro').select('*'),
+          supabaseClient.from('pulsequant_news').select('*').order('published_at', { ascending: false }).limit(20),
+        ]);
+        if (quotesRes.error || macroRes.error || newsRes.error) return false;
+        if (!quotesRes.data || quotesRes.data.length === 0) return false;
+        quotesRes.data.forEach(applyCollectorQuote);
+        (macroRes.data || []).forEach((m) => {
+          const item = (state.macroIndicators || []).find((x) => x.symbol === m.key || x.label === m.label);
+          if (item) { item.value = m.value; if (m.change_pct !== null && m.change_pct !== undefined) item.changePct = Number(m.change_pct); }
+        });
+        (newsRes.data || []).forEach(applyCollectorNews);
+        renderAll();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function subscribeCollectorRealtime() {
+      if (!supabaseClient || collectorChannel) return;
+      try {
+        collectorChannel = supabaseClient
+          .channel('pulsequant-live')
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pulsequant_quotes' }, (payload) => {
+            applyCollectorQuote(payload.new);
+            setCollectorBadge('Coletor: ao vivo', true);
+            scheduleCollectorRender();
+          })
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'pulsequant_news' }, (payload) => {
+            applyCollectorNews(payload.new);
+            setCollectorBadge('Coletor: ao vivo', true);
+            scheduleCollectorRender();
+          })
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pulsequant_macro' }, (payload) => {
+            const m = payload.new;
+            const item = (state.macroIndicators || []).find((x) => x.symbol === m.key || x.label === m.label);
+            if (item) { item.value = m.value; if (m.change_pct !== null && m.change_pct !== undefined) item.changePct = Number(m.change_pct); }
+            scheduleCollectorRender();
+          })
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') setCollectorBadge('Coletor: ao vivo', true);
+          });
+      } catch (_) {
+        collectorChannel = null;
+      }
+    }
+
     async function bootstrapApp() {
       const configuredFromMagicLink = applyMagicHashConfigIfPresent();
       loadFromBrowserStorage();
@@ -5919,6 +6025,12 @@ Retorne APENAS um JSON válido:
           updateCloudStatusUI();
         } catch (_) {}
         await pullStateFromSupabase(configuredFromMagicLink);
+        // Coletor em tempo real: lê o último snapshot do servidor e assina
+        // as mudanças. Se as tabelas ainda estiverem vazias, segue no modo
+        // antigo (dados locais + fetch direto).
+        const collectorOk = await loadCollectorSnapshot();
+        if (collectorOk) subscribeCollectorRealtime();
+        else setCollectorBadge('Coletor: off', false);
       }
     }
 
