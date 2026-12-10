@@ -1299,7 +1299,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 7: CONFIGURAR CHAVE API GEMINI (COM SINCRONIZAÇÃO NA NUVEM)       -->
+  <!-- MODAL 7: CONFIGURAR CHAVE API GEMINI (SOMENTE NESTE NAVEGADOR)       -->
   <!-- ======================================================================= -->
   <div id="apikey-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="bg-[#0f1623] border border-emerald-500/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl fade-in">
@@ -1313,14 +1313,13 @@
       <p class="text-xs text-slate-300 leading-relaxed">
         Você pode obter uma chave gratuita no <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline">Google AI Studio</a>. Mesmo sem chave ou se a cota gratuita atingir o limite (429), o sistema continua funcionando usando cotações reais da B3 (Brapi), Câmbio (AwesomeAPI), Selic (BCB) e feeds XML de notícias financeiras.
       </p>
+      <p class="text-xs text-amber-300 leading-relaxed bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">
+        Segurança: a chave fica só neste navegador e nunca é enviada ao Supabase nem vai em link. Em outro dispositivo, cole a chave novamente. No Google AI Studio, restrinja a chave à API Generative Language e, se possível, ao endereço deste site.
+      </p>
       <div class="space-y-1.5">
         <label class="block text-xs font-medium text-slate-300">Chave API Gemini (AIza...)</label>
         <input id="gemini-apikey-input" type="password" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none" />
       </div>
-      <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
-        <input id="gemini-sync-cloud" type="checkbox" checked class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500" />
-        <span>Sincronizar minha chave Gemini na minha conta/workspace Supabase (carrega sozinho em outros dispositivos)</span>
-      </label>
       <div class="flex items-center justify-between gap-2 pt-2">
         <button onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold transition">Remover Chave</button>
         <div class="flex gap-2">
@@ -1342,10 +1341,13 @@
             HOSPEDAGEM GITHUB PAGES + BANCO &amp; AUTH SUPABASE
           </span>
           <h3 class="text-base font-bold text-white">Sincronização em Nuvem (Supabase) &amp; Acesso Multi-Dispositivo</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Conecte seu projeto Supabase para sincronizar carteira, análises e chave da IA entre computador e celular.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Conecte seu projeto Supabase para sincronizar carteira e análises entre computador e celular. A chave Gemini não sincroniza: ela fica só em cada navegador.</p>
         </div>
         <button onclick="closeCloudModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">✕</button>
       </div>
+      <p class="text-xs text-amber-300 leading-relaxed bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">
+        Segurança: a sincronização exige login com sua conta Supabase. Sem login, o app fica só no modo local. Se você já rodou o SQL antigo, rode o SQL novo abaixo novamente — ele remove o acesso anônimo e só libera as linhas do próprio usuário.
+      </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="space-y-1">
@@ -1363,22 +1365,22 @@
         <input id="sb-key-input" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none" />
       </div>
 
-      <!-- Link Mágico para abrir no celular ou outro PC sem redigitar chaves -->
+      <!-- Link Rápido para abrir no celular ou outro PC (sem chaves) -->
       <div class="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-0.5">
-          <div class="text-xs font-bold text-emerald-300">Acesso Rápido em Outros Dispositivos (Zero Digitação)</div>
-          <p class="text-[11px] text-slate-300">Gera um link privado com <code class="text-emerald-300">#hash</code> (nunca enviado ao servidor) para abrir no celular já conectado e com sua chave IA.</p>
+          <div class="text-xs font-bold text-emerald-300">Acesso Rápido em Outros Dispositivos (Sem Chaves)</div>
+          <p class="text-[11px] text-slate-300">Gera um link só com a URL do projeto e o workspace. Nenhuma chave vai no link: no outro dispositivo, entre com sua conta Supabase e cole a chave Gemini novamente.</p>
         </div>
         <button onclick="copyMagicAccessLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
           Copiar Link Rápido
         </button>
       </div>
 
-      <!-- Seção Opcional: Login com E-mail e Senha (Supabase Auth) -->
+      <!-- Seção: Login com E-mail e Senha (Supabase Auth — obrigatório para nuvem) -->
       <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-violet-300">Autenticação Pessoal (Supabase Auth — Opcional)</span>
-          <span id="sb-auth-user-badge" class="text-[11px] font-mono text-slate-400">Modo Workspace (sem login)</span>
+          <span class="text-xs font-bold text-violet-300">Autenticação Pessoal (Supabase Auth — Obrigatória para Sincronizar)</span>
+          <span id="sb-auth-user-badge" class="text-[11px] font-mono text-slate-400">Login obrigatório para nuvem</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input id="sb-auth-email" type="email" placeholder="seu@email.com" class="bg-slate-900 border border-slate-800 focus:border-violet-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
@@ -1423,19 +1425,23 @@
 alter table public.pulsequant_workspaces
   add column if not exists user_id uuid references auth.users(id) on delete set null;
 
-grant usage on schema public to anon, authenticated;
-grant select, insert, update, delete on table public.pulsequant_workspaces to anon, authenticated;
+grant usage on schema public to authenticated;
+revoke all on table public.pulsequant_workspaces from anon;
+grant select, insert, update, delete on table public.pulsequant_workspaces to authenticated;
 
 alter table public.pulsequant_workspaces enable row level security;
 
 drop policy if exists "Acesso por workspace_id" on public.pulsequant_workspaces;
 drop policy if exists "Acesso por workspace_id ou usuario autenticado" on public.pulsequant_workspaces;
-create policy "Acesso por workspace_id ou usuario autenticado"
+drop policy if exists "Acesso apenas do dono" on public.pulsequant_workspaces;
+-- SEGURANCA: so o usuario logado le/escreve as proprias linhas.
+-- Linhas antigas com user_id NULL ficam inacessiveis; apague-as se quiser limpar.
+create policy "Acesso apenas do dono"
   on public.pulsequant_workspaces
   for all
-  to anon, authenticated
-  using (true)
-  with check (true);</pre>
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);</pre>
       </div>
     </div>
   </div>
@@ -1468,6 +1474,8 @@ create policy "Acesso por workspace_id ou usuario autenticado"
     // =========================================================================
     const STORAGE_KEY = 'pulsequant_terminal_state_v2';
     const API_KEY_STORAGE = 'pulsequant_gemini_apikey_v1';
+    // Deprecado em 2026-12-10: a chave Gemini nao sincroniza mais. A chave
+    // antiga dessa preferencia e removida ao salvar; o valor nao e mais lido.
     const API_SYNC_PREF_STORAGE = 'pulsequant_gemini_sync_pref_v1';
     const SUPABASE_CFG_STORAGE = 'pulsequant_supabase_cfg_v1';
 
@@ -1613,13 +1621,12 @@ create policy "Acesso por workspace_id ou usuario autenticado"
       }
     }
 
+    // SEGURANCA (2026-12-10): a chave Gemini NUNCA sai deste navegador.
+    // Ela nao e enviada ao Supabase, nao entra no payload da nuvem e nao
+    // vai em link. Versoes antigas podiam sincroniza-la; essa preferencia
+    // e ignorada de proposito. Em outro dispositivo, cole a chave de novo.
     function shouldSyncGeminiKeyToCloud() {
-      try {
-        const val = localStorage.getItem(API_SYNC_PREF_STORAGE);
-        return val === null ? true : val === '1';
-      } catch (_) {
-        return true;
-      }
+      return false;
     }
 
     function updateApiKeyIndicator() {
@@ -1640,9 +1647,7 @@ create policy "Acesso por workspace_id ou usuario autenticado"
       const modal = document.getElementById('apikey-modal');
       if (!modal) return;
       const input = document.getElementById('gemini-apikey-input');
-      const syncChk = document.getElementById('gemini-sync-cloud');
       if (input) input.value = getStoredGeminiApiKey();
-      if (syncChk) syncChk.checked = shouldSyncGeminiKeyToCloud();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     };
@@ -1656,18 +1661,17 @@ create policy "Acesso por workspace_id ou usuario autenticado"
 
     window.saveGeminiApiKey = function () {
       const val = (document.getElementById('gemini-apikey-input')?.value || '').trim();
-      const syncCloud = Boolean(document.getElementById('gemini-sync-cloud')?.checked);
       try {
-        localStorage.setItem(API_SYNC_PREF_STORAGE, syncCloud ? '1' : '0');
+        // Remove preferencia antiga de sincronizar a chave na nuvem.
+        localStorage.removeItem(API_SYNC_PREF_STORAGE);
         if (val) localStorage.setItem(API_KEY_STORAGE, val);
         else localStorage.removeItem(API_KEY_STORAGE);
       } catch (_) {}
       updateApiKeyIndicator();
       closeApiKeyModal();
-      if (supabaseClient && syncCloud) {
-        pushStateToSupabase(false);
-      }
-      showToast(val ? 'Chave API Gemini salva!' : 'Chave API removida.', 'success');
+      // SEGURANCA: nao sincroniza a chave com o Supabase. Ela fica so
+      // neste navegador; em outro dispositivo, cole a chave novamente.
+      showToast(val ? 'Chave API Gemini salva só neste navegador.' : 'Chave API removida.', 'success');
     };
 
     window.clearGeminiApiKey = function () {
@@ -1676,30 +1680,34 @@ create policy "Acesso por workspace_id ou usuario autenticado"
       if (input) input.value = '';
       updateApiKeyIndicator();
       closeApiKeyModal();
-      if (supabaseClient) pushStateToSupabase(false);
       showToast('Chave API removida.', 'info');
     };
 
+    // SEGURANCA (2026-12-10): o link rapido NUNCA carrega chaves.
+    // Links antigos com #sb_key= ou #g_key= sao ignorados: essas chaves
+    // na URL vazam por historico, logs e compartilhamento. Se um link
+    // antigo for aberto, so a URL do projeto e o workspace sao usados;
+    // a Anon Key e a chave Gemini precisam ser digitadas de novo.
     function applyMagicHashConfigIfPresent() {
       try {
         const hash = window.location.hash || '';
-        if (!hash.includes('sb_url=') && !hash.includes('g_key=')) return false;
+        if (!hash.includes('sb_url=')) return false;
         const params = new URLSearchParams(hash.replace(/^#/, ''));
         const sbUrl = (params.get('sb_url') || '').trim();
-        const sbKey = (params.get('sb_key') || '').trim();
         const ws = (params.get('ws') || 'carteira-principal').trim();
-        const gKey = (params.get('g_key') || '').trim();
+        const hadKeyInHash = Boolean((params.get('sb_key') || '').trim() || (params.get('g_key') || '').trim());
 
-        if (sbUrl && sbKey) {
-          localStorage.setItem(SUPABASE_CFG_STORAGE, JSON.stringify({ url: sbUrl, anonKey: sbKey, workspaceId: ws }));
-        }
-        if (gKey) {
-          localStorage.setItem(API_KEY_STORAGE, gKey);
+        if (sbUrl) {
+          const existing = getSupabaseConfig();
+          localStorage.setItem(SUPABASE_CFG_STORAGE, JSON.stringify({ url: sbUrl, anonKey: existing.anonKey || '', workspaceId: ws }));
         }
         if (window.history && window.history.replaceState) {
           window.history.replaceState(null, '', window.location.pathname + window.location.search);
         }
-        return Boolean(sbUrl && sbKey);
+        if (hadKeyInHash) {
+          showToast('Link antigo com chave na URL foi ignorado por segurança. Digite as chaves novamente.', 'warning');
+        }
+        return Boolean(sbUrl);
       } catch (_) {
         return false;
       }
@@ -1707,20 +1715,18 @@ create policy "Acesso por workspace_id ou usuario autenticado"
 
     window.copyMagicAccessLink = function () {
       const url = (document.getElementById('sb-url-input')?.value || getSupabaseConfig().url || '').trim();
-      const anonKey = (document.getElementById('sb-key-input')?.value || getSupabaseConfig().anonKey || '').trim();
       const ws = (document.getElementById('sb-workspace-input')?.value || getSupabaseConfig().workspaceId || 'carteira-principal').trim();
-      const gKey = getStoredGeminiApiKey();
 
-      if (!url || !anonKey) {
-        showToast('Preencha primeiro a Project URL e Anon Key do Supabase.', 'warning');
+      if (!url) {
+        showToast('Preencha primeiro a Project URL do Supabase.', 'warning');
         return;
       }
 
+      // SEGURANCA: o link leva so a URL do projeto e o workspace.
+      // Nenhuma chave (Supabase ou Gemini) vai na URL.
       const params = new URLSearchParams();
       params.set('sb_url', url);
-      params.set('sb_key', anonKey);
       params.set('ws', ws);
-      if (gKey) params.set('g_key', gKey);
 
       const baseUrl = window.location.href.split('#')[0];
       const magicUrl = `${baseUrl}#${params.toString()}`;
@@ -1731,7 +1737,7 @@ create policy "Acesso por workspace_id ou usuario autenticado"
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('Link Rápido copiado! Salve nos favoritos do seu celular ou outro PC para abrir já conectado.', 'success');
+        showToast('Link Rápido copiado (sem nenhuma chave). No outro dispositivo, entre com sua conta Supabase e cole a chave Gemini novamente.', 'success');
       } catch (_) {
         showToast('Não foi possível copiar automaticamente.', 'warning');
       }
@@ -2413,7 +2419,7 @@ create policy "Acesso por workspace_id ou usuario autenticado"
     window.signOutSupabaseUser = async function () {
       if (supabaseClient) await supabaseClient.auth.signOut();
       supabaseUser = null;
-      updateCloudStatusUI('Modo Workspace');
+      updateCloudStatusUI('Somente Local (sem login)');
       showToast('Sessão encerrada.', 'info');
     };
 
@@ -2436,7 +2442,7 @@ create policy "Acesso por workspace_id ou usuario autenticado"
       if (authBadge) {
         authBadge.textContent = supabaseUser?.email
           ? `Logado: ${supabaseUser.email}`
-          : 'Modo Workspace (sem login)';
+          : 'Sem login — nuvem desativada';
       }
       if (signOutBtn) {
         signOutBtn.classList.toggle('hidden', !supabaseUser);
@@ -2447,11 +2453,10 @@ create policy "Acesso por workspace_id ou usuario autenticado"
     }
 
     function buildSerializablePayload() {
-      const geminiKey = shouldSyncGeminiKeyToCloud() ? getStoredGeminiApiKey() : '';
+      // SEGURANCA: o payload da nuvem NAO inclui a chave Gemini.
       return {
-        version: 2,
+        version: 3,
         savedAt: new Date().toISOString(),
-        geminiApiKey: geminiKey,
         calibration: state.calibration,
         autoCollect: state.autoCollect,
         macroIndicators: state.macroIndicators,
@@ -2465,9 +2470,10 @@ create policy "Acesso por workspace_id ou usuario autenticado"
 
     function applyLoadedPayload(parsed) {
       if (!parsed || typeof parsed !== 'object') return false;
-      if (parsed.geminiApiKey && typeof parsed.geminiApiKey === 'string') {
-        try { localStorage.setItem(API_KEY_STORAGE, parsed.geminiApiKey.trim()); } catch (_) {}
-        updateApiKeyIndicator();
+      // SEGURANCA: chave Gemini que porventura esteja num payload antigo
+      // da nuvem e ignorada e nunca volta para o navegador.
+      if (parsed.geminiApiKey) {
+        console.warn('Payload da nuvem continha chave Gemini; ignorada por segurança.');
       }
       if (parsed.calibration) state.calibration = { ...state.calibration, ...parsed.calibration };
       if (parsed.autoCollect) state.autoCollect = { ...state.autoCollect, ...parsed.autoCollect };
@@ -2496,6 +2502,12 @@ create policy "Acesso por workspace_id ou usuario autenticado"
         if (showFeedbackToast) showToast('Configure a URL e Anon Key do Supabase primeiro.', 'warning');
         return false;
       }
+      // SEGURANCA: sincronizacao anonima desativada. So o usuario logado
+      // envia dados, e a RLS do Supabase so aceita user_id = auth.uid().
+      if (!supabaseUser || !supabaseUser.id) {
+        if (showFeedbackToast) showToast('Faça login com sua conta Supabase para sincronizar. A sincronização sem login foi desativada por segurança.', 'warning');
+        return false;
+      }
       const workspaceId = getEffectiveWorkspaceId();
 
       try {
@@ -2503,24 +2515,14 @@ create policy "Acesso por workspace_id ou usuario autenticado"
         const payload = buildSerializablePayload();
         const nowIso = new Date().toISOString();
 
-        let res = await supabaseClient
+        const res = await supabaseClient
           .from('pulsequant_workspaces')
           .upsert({
             workspace_id: workspaceId,
-            user_id: supabaseUser?.id || null,
+            user_id: supabaseUser.id,
             payload,
             updated_at: nowIso
           }, { onConflict: 'workspace_id' });
-
-        if (res.error && (res.error.code === 'PGRST204' || String(res.error.message || '').includes('user_id'))) {
-          res = await supabaseClient
-            .from('pulsequant_workspaces')
-            .upsert({
-              workspace_id: workspaceId,
-              payload,
-              updated_at: nowIso
-            }, { onConflict: 'workspace_id' });
-        }
 
         if (res.error) throw res.error;
         updateSyncBadge('Sincronizado (Supabase)', true);
@@ -2545,6 +2547,11 @@ create policy "Acesso por workspace_id ou usuario autenticado"
     window.pullStateFromSupabase = async function (showFeedbackToast = false) {
       if (!supabaseClient) {
         if (showFeedbackToast) showToast('Configure a URL e Anon Key do Supabase primeiro.', 'warning');
+        return false;
+      }
+      // SEGURANCA: so o usuario logado baixa dados da nuvem.
+      if (!supabaseUser || !supabaseUser.id) {
+        if (showFeedbackToast) showToast('Faça login com sua conta Supabase para sincronizar. A sincronização sem login foi desativada por segurança.', 'warning');
         return false;
       }
       const workspaceId = getEffectiveWorkspaceId();
