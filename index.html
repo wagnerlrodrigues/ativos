@@ -209,8 +209,8 @@
 
     <!-- Barra Macroeconômica (Ticker Strip - Google Finanças / BCB) -->
     <div class="border-t border-slate-800/70 bg-[#060911]/95">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3">
-        <div id="macro-ticker-strip" class="flex items-center gap-4 overflow-x-auto no-scrollbar text-[11px] font-mono whitespace-nowrap py-0.5"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div id="macro-ticker-strip" class="flex flex-wrap items-center gap-x-3.5 gap-y-1 min-w-0 flex-1 text-[11px] font-mono py-0.5"></div>
         <span id="data-freshness-badge" class="shrink-0 hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-[10px] font-mono text-slate-400" title="Horário da última atualização de cotações/macro e cadência automática">Dados: aguardando 1ª atualização…</span>
         <span id="live-collector-badge" class="shrink-0 hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-[10px] font-mono text-slate-400" title="Coletor Supabase: busca Brapi/BCB/RSS no servidor e entrega por Realtime">Coletor: off</span>
         <button id="btn-refresh-macro" onclick="refreshAllLiveData()" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-mono text-sky-300 transition" title="Atualizar agora cotações, macro (BCB/câmbio/B3) e notícias">
@@ -578,8 +578,8 @@
           </div>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-            <div class="relative flex-1 sm:w-64">
-              <input id="gf-live-ticker" type="text" onkeydown="if(event.key==='Enter') searchGoogleFinanceLive()" placeholder="Ex: PETR4, MXRF11, IVVB11, BOVA11..." class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl pl-3.5 pr-9 py-2.5 text-xs font-mono text-white placeholder-slate-500 outline-none uppercase" />
+            <div class="relative flex-1 sm:w-72">
+              <input id="gf-live-ticker" type="text" onkeydown="if(event.key==='Enter') searchGoogleFinanceLive()" placeholder="Ticker: PETR4, MXRF11…" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl pl-3.5 pr-9 py-2.5 text-xs font-mono text-white placeholder-slate-500 outline-none uppercase" />
               <svg class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
             <button id="btn-gf-live-search" onclick="searchGoogleFinanceLive()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-sky-500/20 whitespace-nowrap">
@@ -1714,7 +1714,9 @@ create policy "Acesso apenas do dono"
       autoCollect: {
         topic: 'Mercado Financeiro Brasil, B3, Google Finanças e Ibovespa',
         intervalMinutes: 15,
-        lastCollectedAt: null
+        lastCollectedAt: null,
+        lastError: null,
+        lastAttemptAt: null
       },
       realQuant: {
         ticker: 'PETR4',
@@ -1822,10 +1824,18 @@ create policy "Acesso apenas do dono"
       const d = new Date(ts);
       return isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     }
+    function fmtClockShort(ts) {
+      if (!ts) return '—';
+      const d = new Date(ts);
+      return isNaN(d.getTime()) ? '—' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
     function fmtAge(ts) {
       if (!ts) return 'sem atualização';
       const ms = Date.now() - new Date(ts).getTime();
       if (!Number.isFinite(ms)) return 'sem atualização';
+      // Timestamp futuro da fonte (ex.: série diária da Selic com vigência
+      // projetada) NUNCA vira "agora há pouco": mostra a data da fonte.
+      if (ms < -90000) return `data da fonte ${fmtClock(ts)}`;
       if (ms < 90000) return 'agora há pouco';
       const min = Math.round(ms / 60000);
       if (min < 60) return `há ${min} min`;
@@ -1834,7 +1844,26 @@ create policy "Acesso apenas do dono"
       return `há ${Math.floor(h / 24)}d`;
     }
     function isFresh(ts, maxAgeMs) {
-      return Boolean(ts) && (Date.now() - new Date(ts).getTime()) <= maxAgeMs;
+      if (!ts) return false;
+      const age = Date.now() - new Date(ts).getTime();
+      return Number.isFinite(age) && age >= -5 * 60000 && age <= maxAgeMs;
+    }
+    // Span de idade recalculável pelo tick de frescor, sem refetch.
+    function ageSpan(ts, prefix = '', suffix = '') {
+      if (!ts) return '';
+      return `<span data-age-ts="${escapeHtml(ts)}" data-age-prefix="${escapeHtml(prefix)}" data-age-suffix="${escapeHtml(suffix)}">${escapeHtml(prefix + fmtAge(ts) + suffix)}</span>`;
+    }
+    function refreshAgeLabels() {
+      document.querySelectorAll('[data-age-ts]').forEach((el) => {
+        el.textContent = (el.dataset.agePrefix || '') + fmtAge(el.dataset.ageTs) + (el.dataset.ageSuffix || '');
+      });
+      updateDataFreshnessBadge();
+      if (typeof updateAutoCollectStatusPill === 'function') updateAutoCollectStatusPill();
+      const metaEl = document.getElementById('pq-head-quote-meta');
+      const analysis = typeof pqCurrentAnalysis === 'function' ? pqCurrentAnalysis() : null;
+      if (metaEl && analysis && state.activeTab === 'quant') {
+        metaEl.textContent = `${pqQuoteMetaText(analysis)} • hoje ${pqFmtPct(analysis.changeDay / 100, 2)}`;
+      }
     }
     function isB3TradingHours(now = new Date()) {
       try {
@@ -2348,7 +2377,9 @@ create policy "Acesso apenas do dono"
       const macroBase = createInitialMacroIndicators();
       state.macroIndicators = macroBase.map((base) => {
         const old = (state.macroIndicators || []).find((m) => m.symbol === base.symbol);
-        return old && old.updatedAt ? { ...base, ...old } : base;
+        const oldTs = old?.updatedAt ? new Date(old.updatedAt).getTime() : NaN;
+        const usable = old && old.updatedAt && Number.isFinite(oldTs) && oldTs <= Date.now() + 6 * 60 * 60000;
+        return usable ? { ...base, ...old } : base;
       });
       state.feedItems = state.feedItems.slice(0, 50);
     }
@@ -2849,8 +2880,12 @@ create policy "Acesso apenas do dono"
       const clean = ticker.toUpperCase().replace(':BVMF', '').trim();
       const url = brapiUrl(clean, { range: '1y', interval: '1d' });
       const res = await fetchWithTimeout(url);
-      if (!res.ok) throw new Error(`Brapi HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.error) {
+        const err = new Error(data?.message || `Brapi HTTP ${res.status}`);
+        err.code = data?.code || `HTTP_${res.status}`;
+        throw err;
+      }
       const q = data?.results?.[0];
       if (!q || !q.regularMarketPrice) throw new Error('Ticker não encontrado na Brapi');
 
@@ -2933,8 +2968,11 @@ create policy "Acesso apenas do dono"
     }
 
     let marketQuotesInFlight = null;
-    // Atualiza cotações do catálogo respeitando a cota: sem token, só os
-    // 4 papéis gratuitos; com token, até 8 (selecionado + carteira primeiro).
+    // Atualiza cotações do catálogo respeitando a cota: sem token, os 4
+    // papéis gratuitos SEMPRE (PETR4/VALE3/ITUB4/MGLU3); com token, até 8
+    // (selecionado + carteira + gratuitos + catálogo). Buscas em paralelo
+    // para um papel lento não travar os outros, e a tela re-renderiza ao
+    // terminar mesmo no polling silencioso.
     async function refreshMarketQuotes(options = {}) {
       if (marketQuotesInFlight) return marketQuotesInFlight;
       marketQuotesInFlight = (async () => {
@@ -2943,25 +2981,58 @@ create policy "Acesso apenas do dono"
         const pushTicker = (t) => { if (t && /^[A-Z]{4}\d{1,2}$/.test(t) && !wanted.includes(t)) wanted.push(t); };
         pushTicker(state.selectedMarketTicker);
         getAllSignalsFlattened().forEach(({ rec }) => { if (rec.userTrade?.buyDate && !rec.userTrade?.sellDate) pushTicker(String(rec.asset || '').toUpperCase()); });
+        BRAPI_FREE_TICKERS.forEach(pushTicker);
         (state.marketAssets || []).forEach((a) => pushTicker(a.ticker));
-        const targets = wanted.filter((t) => hasToken || BRAPI_FREE_TICKERS.includes(t)).slice(0, hasToken ? 8 : 4);
+        const targets = hasToken
+          ? wanted.slice(0, 8)
+          : BRAPI_FREE_TICKERS.filter((t) => wanted.includes(t));
+        const results = await Promise.allSettled(targets.map(async (ticker) => {
+          const quote = await fetchBrapiQuote(ticker);
+          return { ticker, quote };
+        }));
         let ok = 0;
-        for (const ticker of targets) {
-          try {
-            const quote = await fetchBrapiQuote(ticker);
-            let asset = state.marketAssets.find((a) => a.ticker === ticker);
-            if (!asset) { asset = blankAsset(ticker, quote.name, quote.assetClass, 'Índices & Macro'); state.marketAssets.unshift(asset); }
-            applyQuoteToAsset(asset, quote);
+        results.forEach((res, i) => {
+          const ticker = targets[i];
+          let asset = state.marketAssets.find((a) => a.ticker === ticker);
+          if (!asset && res.status === 'fulfilled') {
+            asset = blankAsset(ticker, res.value.quote.name, res.value.quote.assetClass, 'Índices & Macro');
+            state.marketAssets.unshift(asset);
+          }
+          if (!asset) return;
+          if (res.status === 'fulfilled') {
+            applyQuoteToAsset(asset, res.value.quote);
+            asset.quoteError = null;
+            // Cache compartilhado: quem carregou no Mercado aparece no
+            // Histórico Real e vice-versa, sem nova busca.
+            const analysis = typeof pqRealAnalyses !== 'undefined' ? pqRealAnalyses[ticker] : null;
+            if (analysis) {
+              analysis.price = asset.price;
+              analysis.changeDay = asset.changeDay;
+              analysis.quoteTime = asset.quoteTime || analysis.quoteTime;
+            }
             ok++;
-          } catch (_) { /* mantém último valor com seu horário */ }
+          } else {
+            asset.quoteError = (res.reason?.code === 'MISSING_TOKEN' || /token/i.test(String(res.reason?.message || '')))
+              ? 'token' : 'error';
+          }
+        });
+        // Papéis fora da lista gratuita sem token: estado honesto já,
+        // sem esperar busca que a fonte vai recusar.
+        if (!hasToken) {
+          (state.marketAssets || []).forEach((a) => {
+            if (!BRAPI_FREE_TICKERS.includes(a.ticker) && (a.price === null || a.price === undefined)) a.quoteError = 'token';
+          });
         }
         if (ok > 0) {
           liveStatus.quotesAt = new Date().toISOString();
           liveStatus.quotesSource = 'Brapi';
-          saveToBrowserStorage();
-          updateDataFreshnessBadge();
-          if (!options.silent) renderAll();
         }
+        saveToBrowserStorage();
+        updateDataFreshnessBadge();
+        renderMarketAssetsList();
+        renderSelectedMarketAsset();
+        if (state.activeTab === 'portfolio') renderPortfolioTab();
+        if (state.activeTab === 'quant' && typeof pqCurrentAnalysis === 'function' && pqCurrentAnalysis()) renderQuantHeader(pqCurrentAnalysis());
         return ok;
       })();
       try { return await marketQuotesInFlight; } finally { marketQuotesInFlight = null; }
@@ -2975,13 +3046,52 @@ create policy "Acesso apenas do dono"
       return data[key] || null;
     }
 
+    // Horário da fonte AwesomeAPI: o campo timestamp (epoch UTC) manda;
+    // create_date é hora local sem fuso e só entra como reserva (-03:00).
+    function awesomeQuoteTime(q) {
+      const epoch = Number(q?.timestamp);
+      if (Number.isFinite(epoch) && epoch > 0) return new Date(epoch * 1000).toISOString();
+      if (q?.create_date) {
+        const iso = `${String(q.create_date).replace(' ', 'T')}-03:00`;
+        if (!isNaN(new Date(iso).getTime())) return new Date(iso).toISOString();
+      }
+      return null;
+    }
+
+    function parseBcbDate(str) {
+      const m = String(str || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+    }
+
+    // Selic meta (SGS 432) é série diária com vigência projetada: pedir
+    // "ultimos/1" devolve data FUTURA (ex.: 27/01/2027 em 16/12/2026).
+    // O correto é consultar até hoje e pegar o último dia <= hoje: essa é
+    // a meta vigente, com a data dela — sem fingir frescor de minutos.
     async function fetchBcbSelic() {
-      const res = await fetchWithTimeout('https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json');
-      if (!res.ok) throw new Error('BCB indisponível');
-      const arr = await res.json();
-      if (!arr?.[0]?.valor) return null;
-      const [d, m, y] = String(arr[0].data || '').split('/');
-      return { value: parseFlexibleNumber(arr[0].valor, null), date: d && m && y ? `${y}-${m}-${d}` : null };
+      const fmt = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      const today = new Date();
+      const start = new Date(Date.now() - 20 * 86400000);
+      const rangeUrl = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=${fmt(start)}&dataFinal=${fmt(today)}`;
+      let arr = null;
+      try {
+        const res = await fetchWithTimeout(rangeUrl);
+        if (res.ok) arr = await res.json();
+      } catch (_) {}
+      if (!Array.isArray(arr) || arr.length === 0) {
+        const res = await fetchWithTimeout('https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/20?formato=json');
+        if (!res.ok) throw new Error('BCB indisponível');
+        arr = await res.json();
+      }
+      if (!Array.isArray(arr) || arr.length === 0) return null;
+      const todayStr = getTodayStr();
+      const rows = arr
+        .map((r) => ({ value: parseFlexibleNumber(r.valor, null), date: parseBcbDate(r.data) }))
+        .filter((r) => r.value !== null && r.date)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (!rows.length) return null;
+      const vigente = [...rows].reverse().find((r) => r.date <= todayStr);
+      if (vigente) return { value: vigente.value, date: vigente.date, future: false };
+      return { value: rows[0].value, date: rows[0].date, future: true };
     }
 
     function extractGroundingSources(result) {
@@ -3227,14 +3337,22 @@ Gere 1 ou 2 recomendações relevantes.`;
         const color = up ? 'text-emerald-400' : down ? 'text-rose-400' : 'text-slate-400';
         const arrow = up ? '▲' : down ? '▼' : '•';
         const pctStr = !has || m.changePct === null || m.changePct === undefined ? '' : m.changePct === 0 ? 'estável' : `${up ? '+' : ''}${Number(m.changePct).toFixed(2)}%`;
-        const age = m.updatedAt ? ` <span class="text-slate-500" title="${escapeHtml(m.source || '')} • ${fmtClock(m.updatedAt)}">${fmtAge(m.updatedAt)}</span>` : '';
+        let meta = '';
+        if (has && m.symbol === 'SELIC') {
+          // Meta vigente: data de vigência da fonte, nunca idade em minutos.
+          const eff = m.effectiveDate || (m.updatedAt ? String(m.updatedAt).slice(0, 10) : null);
+          meta = eff ? ` <span class="text-slate-500">meta vigente • BCB ${formatDateShort(eff)}</span>` : '';
+        } else if (has && m.updatedAt) {
+          meta = ` <span class="text-slate-500" title="${escapeHtml(m.source || '')} • ${fmtClock(m.updatedAt)}">${fmtClockShort(m.updatedAt)} · ${ageSpan(m.updatedAt)}</span>`;
+        } else if (!has && m.statusNote) {
+          meta = ` <span class="text-amber-400/90">${escapeHtml(m.statusNote)}</span>`;
+        }
         return `
-          <div class="inline-flex items-center gap-1.5" title="Fonte: ${escapeHtml(m.source || '—')}">
+          <div class="inline-flex items-center gap-1.5 shrink-0" title="Fonte: ${escapeHtml(m.source || '—')}${m.updatedAt ? ' • ' + fmtClock(m.updatedAt) : ''}">
             <span class="text-slate-400 font-semibold">${escapeHtml(m.label)}</span>
             <span class="${has ? 'text-white' : 'text-slate-500'} font-bold">${escapeHtml(m.value || '—')}</span>
             ${pctStr ? `<span class="${color}">${arrow} ${pctStr}</span>` : ''}
-            ${age}
-            <span class="text-slate-700 ml-1">|</span>
+            ${meta}
           </div>
         `;
       }).join('');
@@ -3269,22 +3387,27 @@ Gere 1 ou 2 recomendações relevantes.`;
         if (idx >= 0) nextMacro[idx] = { ...nextMacro[idx], ...patch };
       };
 
+      const tokenNote = getBrapiToken() ? 'fonte indisponível agora' : 'requer token gratuito Brapi';
       if (ibovRes.status === 'fulfilled' && ibovRes.value?.price) {
         setItem('IBOV', {
           value: Math.round(ibovRes.value.price).toLocaleString('pt-BR'),
-          changePct: ibovRes.value.changeDay,
+          changePct: ibovRes.value.changeDay, statusNote: null,
           source: 'Brapi (B3)', updatedAt: ibovRes.value.quoteTime || nowIso
         });
         updatedAny = true;
+      } else {
+        setItem('IBOV', { statusNote: tokenNote, source: getBrapiToken() ? 'Brapi (B3)' : 'Brapi (sem token)' });
       }
       if (ifixRes.status === 'fulfilled' && ifixRes.value?.price) {
         setItem('IFIX', {
           value: `R$ ${ifixRes.value.price.toFixed(2).replace('.', ',')}`,
           label: 'XFIX11 (IFIX)',
-          changePct: ifixRes.value.changeDay,
+          changePct: ifixRes.value.changeDay, statusNote: null,
           source: 'Brapi (XFIX11)', updatedAt: ifixRes.value.quoteTime || nowIso
         });
         updatedAny = true;
+      } else {
+        setItem('IFIX', { statusNote: tokenNote, source: getBrapiToken() ? 'Brapi (XFIX11)' : 'Brapi (sem token)' });
       }
       if (usdRes.status === 'fulfilled' && usdRes.value?.bid) {
         const bid = parseFlexibleNumber(usdRes.value.bid, 0);
@@ -3293,7 +3416,7 @@ Gere 1 ou 2 recomendações relevantes.`;
           setItem('USDBRL', {
             value: `R$ ${bid.toFixed(2).replace('.', ',')}`,
             changePct: pct,
-            source: 'AwesomeAPI', updatedAt: usdRes.value.create_date ? new Date(usdRes.value.create_date.replace(' ', 'T')).toISOString() : nowIso
+            source: 'AwesomeAPI', statusNote: null, updatedAt: awesomeQuoteTime(usdRes.value) || nowIso
           });
           updatedAny = true;
         }
@@ -3301,9 +3424,10 @@ Gere 1 ou 2 recomendações relevantes.`;
       if (selicVal.status === 'fulfilled' && selicVal.value && selicVal.value.value !== null) {
         setItem('SELIC', {
           value: `${selicVal.value.value.toFixed(2).replace('.', ',')}% a.a.`,
-          changePct: null,
+          changePct: null, statusNote: null,
           source: 'BCB (SGS 432)',
-          updatedAt: selicVal.value.date ? `${selicVal.value.date}T12:00:00` : nowIso
+          effectiveDate: selicVal.value.date || null,
+          updatedAt: selicVal.value.date ? `${selicVal.value.date}T12:00:00-03:00` : nowIso
         });
         updatedAny = true;
       }
@@ -3314,17 +3438,17 @@ Gere 1 ou 2 recomendações relevantes.`;
           setItem('BTC', {
             value: `US$ ${Math.round(bid).toLocaleString('pt-BR')}`,
             changePct: pct,
-            source: 'AwesomeAPI', updatedAt: btcRes.value.create_date ? new Date(btcRes.value.create_date.replace(' ', 'T')).toISOString() : nowIso
+            source: 'AwesomeAPI', statusNote: null, updatedAt: awesomeQuoteTime(btcRes.value) || nowIso
           });
           updatedAny = true;
         }
       }
 
+      state.macroIndicators = nextMacro;
+      if (updatedAny) liveStatus.macroAt = nowIso;
+      saveToBrowserStorage();
+      renderMacroTickerStrip();
       if (updatedAny) {
-        state.macroIndicators = nextMacro;
-        liveStatus.macroAt = nowIso;
-        saveToBrowserStorage();
-        renderMacroTickerStrip();
         if (!options.silent) showToast('Macro atualizado com fonte e horário em cada indicador.', 'success');
       } else if (!options.silent) {
         showToast('Fontes macro indisponíveis agora; valores anteriores mantidos com o horário deles.', 'warning');
@@ -3339,10 +3463,13 @@ Gere 1 ou 2 recomendações relevantes.`;
         refreshMarketQuotes({ silent: true }),
         refreshMacroInner({ silent: true })
       ]);
-      const newsStale = !state.autoCollect.lastCollectedAt || (Date.now() - new Date(state.autoCollect.lastCollectedAt).getTime() > 15 * 60000);
-      if (newsStale && !document.hidden) { try { await collectRealTimeNews(false); } catch (_) {} }
       renderAll();
       updateDataFreshnessBadge();
+      const newsEveryMs = Math.max(5, Number(state.autoCollect.intervalMinutes || 15)) * 60000;
+      const newsStale = !state.autoCollect.lastCollectedAt || (Date.now() - new Date(state.autoCollect.lastCollectedAt).getTime() > newsEveryMs);
+      if (newsStale && !document.hidden) {
+        collectRealTimeNews(false).catch(() => {}); // em segundo plano: não segura cotações/macro
+      }
       if (!options.silent) showToast('Dados atualizados (cotações, macro e notícias quando vencidas).', 'success');
       return results;
     };
@@ -3406,57 +3533,94 @@ Gere 1 ou 2 recomendações relevantes.`;
       }).filter((it) => it.title && it.title.length > 10);
     }
 
-    async function fetchXmlViaMultiProxy(feedUrl, defaultSource) {
-      const proxies = [
-        async () => {
-          const r = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(feedUrl)}`, {}, 9000);
-          if (!r.ok) throw new Error('allorigins failed');
-          const j = await r.json();
-          return j?.contents || '';
-        },
-        async () => {
-          const r = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(feedUrl)}`, {}, 9000);
-          if (!r.ok) throw new Error('corsproxy failed');
-          return await r.text();
-        },
-        async () => {
-          const r = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(feedUrl)}`, {}, 9000);
-          if (!r.ok) throw new Error('codetabs failed');
-          return await r.text();
-        }
-      ];
+    function cleanNewsText(raw) {
+      return String(raw || '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
-      for (const tryProxy of proxies) {
-        try {
-          const xmlText = await tryProxy();
-          const parsed = parseXmlRssItems(xmlText, defaultSource);
-          if (parsed.length > 0) return parsed;
-        } catch (_) {}
+    function normalizeNewsItem(raw, defaultSource) {
+      let title = String(raw.title || '').trim();
+      let source = String(raw.source || '').trim() || defaultSource;
+      if (!raw.source && title.includes(' - ')) {
+        const parts = title.split(' - ');
+        source = parts.pop().trim() || defaultSource;
+        title = parts.join(' - ').trim();
       }
-      return [];
+      // rss2json entrega pubDate ingênuo em UTC ("2026-12-16 18:42:53");
+      // RSS cru entrega RFC822 com fuso. Normaliza os dois para ISO.
+      let publishedAt = null;
+      const pubRaw = String(raw.pubDate || '').trim();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(pubRaw)) {
+        publishedAt = new Date(`${pubRaw.replace(' ', 'T')}Z`).toISOString();
+      } else if (pubRaw && !isNaN(new Date(pubRaw).getTime())) {
+        publishedAt = new Date(pubRaw).toISOString();
+      }
+      const cleanDesc = cleanNewsText(raw.description);
+      return {
+        source,
+        credibilityKey: classifyNewsCredibility(source),
+        url: raw.link || 'https://www.google.com/finance',
+        publishedAt,
+        title,
+        content: cleanDesc && cleanDesc.length > 35 && !cleanDesc.toLowerCase().startsWith(title.toLowerCase().slice(0, 25))
+          ? cleanDesc
+          : `Notícia coletada via ${source}. Clique em "Analisar com IA" para calcular o impacto probabilístico e gerar o calendário de entrada/saída.`
+      };
+    }
+
+    // Coleta RSS a partir do navegador. Proxies antigos (corsproxy.io e
+    // codetabs) passaram a recusar acesso anônimo (403/521 em 16/12/2026)
+    // e o allorigins estoura o tempo; o rss2json responde com CORS e sem
+    // chave. Erros são devolvidos para a tela mostrar o motivo, sem vazio
+    // silencioso.
+    async function fetchFeedItems(feedUrl, defaultSource) {
+      const errors = [];
+      try {
+        const r = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`, {}, 15000);
+        const j = await r.json().catch(() => null);
+        if (r.ok && j?.status === 'ok' && Array.isArray(j.items) && j.items.length) {
+          return { items: j.items.slice(0, 8).map((it) => normalizeNewsItem(it, defaultSource)).filter((it) => it.title.length > 10), errors };
+        }
+        errors.push(`rss2json: ${j?.message || `HTTP ${r.status}`}`);
+      } catch (e) { errors.push(`rss2json: ${e.message || 'falha de rede'}`); }
+      try {
+        const r = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(feedUrl)}`, {}, 12000);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const j = await r.json().catch(() => null);
+        const parsed = parseXmlRssItems(j?.contents || '', defaultSource);
+        if (parsed.length) return { items: parsed, errors };
+        errors.push('allorigins: feed vazio');
+      } catch (e) { errors.push(`allorigins: ${e.message || 'falha de rede'}`); }
+      return { items: [], errors };
     }
 
     async function fetchFinancialRssNews(topicQuery) {
       const q = encodeURIComponent(`${topicQuery}`);
       const googleNewsUrl = `https://news.google.com/rss/search?q=${q}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
       const infoMoneyUrl = 'https://www.infomoney.com.br/feed/';
-
-      const [gnRes, imRes] = await Promise.allSettled([
-        fetchXmlViaMultiProxy(googleNewsUrl, 'Google Notícias Finanças'),
-        fetchXmlViaMultiProxy(infoMoneyUrl, 'InfoMoney')
+      const [gn, im] = await Promise.all([
+        fetchFeedItems(googleNewsUrl, 'Google Notícias Finanças'),
+        fetchFeedItems(infoMoneyUrl, 'InfoMoney')
       ]);
-
-      const combined = [];
-      if (gnRes.status === 'fulfilled' && Array.isArray(gnRes.value)) {
-        combined.push(...gnRes.value.slice(0, 5));
-      }
-      if (imRes.status === 'fulfilled' && Array.isArray(imRes.value)) {
-        combined.push(...imRes.value.slice(0, 3));
-      }
-      return combined;
+      return {
+        items: [...gn.items.slice(0, 5), ...im.items.slice(0, 3)],
+        errors: [
+          ...(gn.items.length ? [] : gn.errors.map((e) => `Google Notícias (${e})`)),
+          ...(im.items.length ? [] : im.errors.map((e) => `InfoMoney (${e})`))
+        ]
+      };
     }
 
+    let newsCollectInFlight = false;
     window.collectRealTimeNews = async function (autoAnalyzeTop1 = false) {
+      if (newsCollectInFlight) return false;
+      newsCollectInFlight = true;
       const btn = document.getElementById('btn-auto-collect-now');
       const btnText = document.getElementById('btn-collect-now-text');
       const topic = document.getElementById('auto-collect-topic')?.value || state.autoCollect.topic;
@@ -3467,11 +3631,16 @@ Gere 1 ou 2 recomendações relevantes.`;
 
       let collectedList = [];
       let sources = [];
+      let collectErrors = [];
+      state.autoCollect.lastAttemptAt = new Date().toISOString();
+      updateAutoCollectStatusPill();
 
-      // Camada 1: Leitor XML multi-proxy (Google Notícias Finanças BR + InfoMoney)
+      // Camada 1: RSS real (Google Notícias Finanças BR + InfoMoney)
       try {
-        collectedList = await fetchFinancialRssNews(topic);
-      } catch (_) {}
+        const rss = await fetchFinancialRssNews(topic);
+        collectedList = rss.items;
+        collectErrors = rss.errors;
+      } catch (e) { collectErrors = [String(e.message || e)]; }
 
       // Camada 2: Complementa com Gemini + Google Search se disponível e fora do cooldown 429
       if (collectedList.length === 0 && getStoredGeminiApiKey() && Date.now() >= geminiRateLimitedUntil) {
@@ -3501,7 +3670,9 @@ Retorne APENAS um JSON array com 4 notícias reais:
 
       try {
         if (collectedList.length === 0) {
-          throw new Error('Nenhuma fonte retornou notícias');
+          throw new Error(collectErrors.length
+            ? `Nenhuma fonte retornou notícias — ${collectErrors.join('; ')}`
+            : 'Nenhuma fonte retornou notícias');
         }
 
         let addedCount = 0;
@@ -3535,6 +3706,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
         state.feedItems = state.feedItems.slice(0, 50);
 
         state.autoCollect.lastCollectedAt = new Date().toISOString();
+        state.autoCollect.lastError = null;
         liveStatus.newsAt = state.autoCollect.lastCollectedAt;
         saveToBrowserStorage();
         renderNewsFeed();
@@ -3549,11 +3721,17 @@ Retorne APENAS um JSON array com 4 notícias reais:
           showToast('Feed já está atualizado com as manchetes mais recentes.', 'info');
         }
       } catch (err) {
-        showToast('Não foi possível acessar as notícias externas neste momento. Verifique sua conexão ou cole uma notícia manualmente.', 'warning');
+        state.autoCollect.lastError = String(err.message || err);
+        saveToBrowserStorage();
+        renderNewsFeed();
+        showToast(`Coleta de notícias falhou: ${state.autoCollect.lastError}`, 'warning');
       } finally {
+        newsCollectInFlight = false;
         if (btn) btn.disabled = false;
         if (btnText) btnText.textContent = 'Coletar Notícias Agora';
+        updateAutoCollectStatusPill();
       }
+      return true;
     };
 
     window.saveAutoCollectConfig = function () {
@@ -3579,29 +3757,28 @@ Retorne APENAS um JSON array com 4 notícias reais:
     };
 
     function setupAutoCollectTimer() {
-      if (autoCollectTimerId) {
-        clearInterval(autoCollectTimerId);
-        autoCollectTimerId = null;
-      }
-      if (autoCollectCountdownId) {
-        clearInterval(autoCollectCountdownId);
-        autoCollectCountdownId = null;
-      }
+      if (autoCollectTimerId) { clearInterval(autoCollectTimerId); autoCollectTimerId = null; }
+      if (autoCollectCountdownId) { clearInterval(autoCollectCountdownId); autoCollectCountdownId = null; }
       nextAutoCollectAt = null;
 
       const mins = Number(state.autoCollect.intervalMinutes || 0);
-      if (mins > 0) {
-        const intervalMs = mins * 60 * 1000;
+      if (mins <= 0) return;
+      const intervalMs = mins * 60 * 1000;
+      const last = state.autoCollect.lastCollectedAt ? new Date(state.autoCollect.lastCollectedAt).getTime() : null;
+      // Próxima coleta ancorada na última: se já venceu (ou nunca coletou),
+      // coleta agora e agenda a seguinte — nunca exibe horário passado.
+      const overdue = !last || !Number.isFinite(last) || (Date.now() - last) >= intervalMs;
+      nextAutoCollectAt = overdue ? Date.now() + intervalMs : last + intervalMs;
+
+      autoCollectTimerId = setInterval(() => {
         nextAutoCollectAt = Date.now() + intervalMs;
+        if (!document.hidden) collectRealTimeNews(false);
+        updateAutoCollectStatusPill();
+      }, intervalMs);
 
-        autoCollectTimerId = setInterval(() => {
-          nextAutoCollectAt = Date.now() + intervalMs;
-          if (!document.hidden) collectRealTimeNews(false);
-        }, intervalMs);
-
-        autoCollectCountdownId = setInterval(() => {
-          updateAutoCollectStatusPill();
-        }, 15000);
+      autoCollectCountdownId = setInterval(updateAutoCollectStatusPill, 15000);
+      if (overdue && !document.hidden) {
+        setTimeout(() => collectRealTimeNews(false).catch(() => {}), 600);
       }
     }
 
@@ -3609,28 +3786,38 @@ Retorne APENAS um JSON array com 4 notícias reais:
       const pill = document.getElementById('auto-collect-status-pill');
       const topicEl = document.getElementById('auto-collect-topic');
       const intervalEl = document.getElementById('auto-collect-interval');
-      if (topicEl) topicEl.value = state.autoCollect.topic;
+      if (topicEl && document.activeElement !== topicEl) topicEl.value = state.autoCollect.topic;
       if (intervalEl) intervalEl.value = String(state.autoCollect.intervalMinutes || 0);
       if (!pill) return;
 
       const mins = Number(state.autoCollect.intervalMinutes || 0);
       const lastStr = state.autoCollect.lastCollectedAt
-        ? ` • Última: ${new Date(state.autoCollect.lastCollectedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+        ? ` • Última: ${fmtClockShort(state.autoCollect.lastCollectedAt)}`
         : '';
+      const errStr = state.autoCollect.lastError ? ' • última coleta falhou' : '';
 
       if (mins > 0) {
-        let nextStr = '';
-        if (nextAutoCollectAt) {
-          const secsLeft = Math.max(0, Math.round((nextAutoCollectAt - Date.now()) / 1000));
-          const mLeft = Math.floor(secsLeft / 60);
-          const sLeft = String(secsLeft % 60).padStart(2, '0');
-          nextStr = ` • Próx: ${mLeft}:${sLeft}`;
+        const intervalMs = mins * 60 * 1000;
+        if (!nextAutoCollectAt) nextAutoCollectAt = Date.now() + intervalMs;
+        // Venceu enquanto a aba estava oculta/fechada: coleta já e
+        // reagenda — o horário exibido é sempre futuro.
+        if (nextAutoCollectAt <= Date.now() && !newsCollectInFlight) {
+          nextAutoCollectAt = Date.now() + intervalMs;
+          if (!document.hidden) setTimeout(() => collectRealTimeNews(false).catch(() => {}), 300);
         }
-        pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono border bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
-        pill.textContent = `Auto-Sync ON (${mins}m)${nextStr}${lastStr}`;
+        const secsLeft = Math.max(0, Math.round((nextAutoCollectAt - Date.now()) / 1000));
+        const countdown = `${Math.floor(secsLeft / 60)}:${String(secsLeft % 60).padStart(2, '0')}`;
+        const nextStr = newsCollectInFlight
+          ? ' • coletando agora…'
+          : ` • Próx: ${fmtClockShort(nextAutoCollectAt)} (em ${countdown})`;
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono border ' +
+          (state.autoCollect.lastError
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+            : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40');
+        pill.textContent = `Auto-Sync ON (${mins}m)${nextStr}${lastStr}${errStr}`;
       } else {
         pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono border bg-slate-800 text-slate-300 border-slate-700';
-        pill.textContent = `Modo Manual${lastStr}`;
+        pill.textContent = `Modo Manual${lastStr}${errStr}`;
       }
     }
 
@@ -3705,7 +3892,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
               changeDay: parseFlexibleNumber(btc.pctChange, 0),
               change30d: null, change12m: null, min52w: null, max52w: null,
               pl: null, volatility: null, rsi: null, histRaw: [],
-              quoteTime: btc.create_date ? new Date(btc.create_date.replace(' ', 'T')).toISOString() : null,
+              quoteTime: awesomeQuoteTime(btc),
               dataSource: 'AwesomeAPI (cripto)'
             };
           }
@@ -3961,7 +4148,11 @@ Retorne APENAS um JSON array com 4 notícias reais:
                 ${a.price !== null && a.price !== undefined ? `<span class="w-1.5 h-1.5 rounded-full ${stale ? 'bg-amber-400' : 'bg-emerald-400'}" title="${escapeHtml(a.dataSource || '')} • cotação ${fmtClock(a.quoteTime)} (${fmtAge(a.quoteTime)})"></span>` : ''}
               </div>
               <div class="text-[11px] text-slate-400 truncate max-w-[180px]">${escapeHtml(a.name)}</div>
-              <div class="text-[9px] text-slate-500">${a.updatedAt ? `${escapeHtml(a.dataSource || '')} • ${fmtAge(a.quoteTime || a.updatedAt)}` : 'aguardando cotação'}</div>
+              <div class="text-[9px] ${a.updatedAt ? 'text-slate-500' : a.quoteError === 'token' ? 'text-amber-400/90' : 'text-slate-500'}">${a.updatedAt
+                ? `${escapeHtml(a.dataSource || '')} • ${fmtClockShort(a.quoteTime || a.updatedAt)} · ${ageSpan(a.quoteTime || a.updatedAt)}`
+                : a.quoteError === 'token' ? 'requer token gratuito Brapi'
+                : a.quoteError === 'error' ? 'fonte indisponível — tentando de novo no polling'
+                : 'carregando cotação…'}</div>
             </td>
             <td class="py-3 px-3 text-right font-mono font-semibold text-white whitespace-nowrap">${a.price === null || a.price === undefined ? '—' : `${escapeHtml(a.currency)} ${Number(a.price).toFixed(2)}`}</td>
             <td class="py-3 px-3 text-right font-mono font-semibold whitespace-nowrap ${a.change30d === null || a.change30d === undefined ? 'text-slate-500' : a.change30d >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPctOrDash(a.change30d)}</td>
@@ -3998,9 +4189,13 @@ Retorne APENAS um JSON array com 4 notícias reais:
         ? 'bg-slate-800 text-slate-400 border-slate-700'
         : stale ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
         : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40');
-      srcBadge.textContent = hasPrice
-        ? `${asset.dataSource || 'Brapi'} • cotação ${fmtClock(asset.quoteTime)} (${fmtAge(asset.quoteTime)})`
-        : 'Aguardando cotação real';
+      srcBadge.innerHTML = hasPrice
+        ? `${escapeHtml(asset.dataSource || 'Brapi')} • cotação ${fmtClock(asset.quoteTime)} (${ageSpan(asset.quoteTime)})`
+        : asset.quoteError === 'token'
+          ? 'Requer token gratuito Brapi (aba Histórico Real)'
+          : asset.quoteError === 'error'
+            ? 'Fonte indisponível agora — polling tenta de novo'
+            : 'Carregando cotação real…';
       const ch = (label, v) => `<span class="${v === null || v === undefined ? 'text-slate-500' : v >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${label}: ${fmtPctOrDash(v, label === 'Hoje' ? 2 : 1)}</span>`;
       document.getElementById('ma-changes').innerHTML =
         `${ch('Hoje', asset.changeDay)}<span class="text-slate-600 mx-1">•</span>${ch('30d', asset.change30d)}<span class="text-slate-600 mx-1">•</span>${ch('12m', asset.change12m)}`;
@@ -4022,7 +4217,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
         metric('RSI (14) real', asset.rsi === null || asset.rsi === undefined ? '—' : `${asset.rsi} <span class="text-[9px] font-sans font-normal text-slate-400">${rsiStatus}</span>`, 'text-sky-300'),
         metric('Faixa real 90 pregões', range90),
         metric('Prob. lucro 90d (10a)', prob90 ? `${Math.round(prob90.probGain * 100)}%` : '—', 'text-emerald-400'),
-        metric('Última atualização', asset.updatedAt ? fmtAge(asset.quoteTime || asset.updatedAt) : '—', stale ? 'text-amber-300' : 'text-slate-200')
+        metric('Última atualização', asset.updatedAt ? ageSpan(asset.quoteTime || asset.updatedAt) : '—', stale ? 'text-amber-300' : 'text-slate-200')
       ].join('');
       document.querySelectorAll('.hrange-btn').forEach((b) => {
         const active = b.dataset.hrange === state.marketHistoryRange;
@@ -4238,10 +4433,52 @@ Retorne APENAS um JSON array com 4 notícias reais:
       document.getElementById('cal-today-short').textContent = formatDateShort(today);
 
       if (!signalItem) {
-        document.getElementById('cal-asset-badge').textContent = 'Sem ativos';
-        document.getElementById('cal-horizon-badge').textContent = '---';
-        document.getElementById('cal-news-title').textContent = 'Analise uma notícia ou um papel no Histórico Real para iniciar.';
-        document.getElementById('calendar-days-grid').innerHTML = '';
+        document.getElementById('cal-asset-badge').textContent = 'Sem sinal selecionado';
+        document.getElementById('cal-horizon-badge').textContent = 'calendário de pregão B3';
+        document.getElementById('cal-news-title').textContent = 'Analise uma notícia ou um papel no Histórico Real para gerar um sinal — nenhum sinal é fabricado aqui.';
+        const pillEmpty = document.getElementById('cal-today-status-pill');
+        const todayTrading = isTradingDay(today);
+        pillEmpty.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' + (todayTrading
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
+          : 'bg-slate-800 text-slate-300 border-slate-600');
+        pillEmpty.textContent = todayTrading
+          ? 'HOJE: DIA DE PREGÃO'
+          : `HOJE: SEM PREGÃO (${isB3Holiday(today) ? 'feriado' : 'fim de semana'})`;
+        ['cal-buy-start', 'cal-buy-end', 'cal-sell-target', 'cal-sell-limit'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '—';
+        });
+        document.getElementById('cal-today-diagnosis').innerHTML = `
+          <p class="text-slate-300 leading-relaxed">Calendário do mês com fins de semana e feriados nacionais marcados. Gere um sinal a partir de uma notícia analisada ou do bootstrap real de um papel para ver janela verde, alvo e limite de venda aqui.</p>`;
+        document.getElementById('user-trade-comparison-box').innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-violet-300">Minha Compra vs. Sistema</div>
+          <p class="text-xs text-slate-400 leading-relaxed">Sem sinal, não há janela para comparar. Assim que um sinal existir, você registra sua compra clicando no dia do calendário.</p>`;
+        const yE = state.calendarViewYear;
+        const mE = state.calendarViewMonth;
+        document.getElementById('cal-month-label').textContent =
+          new Date(yE, mE, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        const firstWd = new Date(yE, mE, 1).getDay();
+        const dim = new Date(yE, mE + 1, 0).getDate();
+        const cellsE = [];
+        for (let i = 0; i < firstWd; i++) {
+          cellsE.push('<div class="h-14 sm:h-16 rounded-xl bg-slate-950/30 border border-slate-900/50"></div>');
+        }
+        for (let d = 1; d <= dim; d++) {
+          const dayStr = `${yE}-${String(mE + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const trading = isTradingDay(dayStr);
+          const holiday = isB3Holiday(dayStr);
+          const isToday = dayStr === today;
+          cellsE.push(`
+            <div title="${escapeHtml(formatDateBR(dayStr) + (trading ? ' — dia de pregão' : holiday ? ' — feriado, sem pregão' : ' — fim de semana, sem pregão'))}"
+              class="relative h-14 sm:h-16 rounded-xl border p-1.5 flex flex-col justify-between ${trading ? 'bg-slate-900/70 border-slate-800 text-slate-300' : 'bg-slate-950/70 text-slate-500 border-slate-900'} ${isToday ? 'today-pulse ring-2 ring-cyan-400' : ''}">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-mono font-bold ${isToday ? 'text-cyan-300' : ''}">${d}</span>
+                ${isToday ? '<span class="px-1 rounded bg-cyan-400 text-slate-950 text-[8px] font-extrabold leading-tight">HOJE</span>' : ''}
+              </div>
+              ${trading ? '' : `<span class="text-[8px] sm:text-[9px] font-mono font-bold opacity-90 truncate">${holiday ? 'FERIADO' : 'SEM PREGÃO'}</span>`}
+            </div>`);
+        }
+        document.getElementById('calendar-days-grid').innerHTML = cellsE.join('');
         return;
       }
 
@@ -4923,6 +5160,19 @@ Retorne APENAS um JSON array com 4 notícias reais:
       if (!container) return;
       document.getElementById('feed-count-badge').textContent = `${state.feedItems.length} notícias`;
 
+      if (!state.feedItems.length) {
+        const err = state.autoCollect.lastError;
+        container.innerHTML = `
+          <div class="p-5 rounded-xl border ${err ? 'bg-amber-950/40 border-amber-500/40' : 'bg-slate-950/70 border-slate-800'} text-xs leading-relaxed space-y-2">
+            <div class="font-bold ${err ? 'text-amber-300' : 'text-slate-200'}">${err ? 'A coleta de notícias falhou' : 'Nenhuma notícia coletada ainda'}</div>
+            <p class="text-slate-400">${err
+              ? escapeHtml(err)
+              : `A coleta automática roda a cada ${Number(state.autoCollect.intervalMinutes || 15)} min com a página visível (Google Notícias + InfoMoney).`}</p>
+            <p class="text-slate-500">Nada é inventado no lugar: use <strong class="text-slate-300">Coletar Notícias Agora</strong> para tentar de novo ou cole uma notícia manualmente ao lado.</p>
+          </div>`;
+        return;
+      }
+
       container.innerHTML = state.feedItems.map((item) => {
         const cred = CREDIBILITY_MAP[item.credibilityKey] || CREDIBILITY_MAP.general;
         const badgeStyles = {
@@ -4937,8 +5187,8 @@ Retorne APENAS um JSON array com 4 notícias reais:
           ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">RECENTE</span>'
           : '';
         const whenLabel = item.publishedAt
-          ? `publicada ${fmtClock(item.publishedAt)} (${fmtAge(item.publishedAt)})`
-          : (item.collectedAt ? `coletada ${fmtClock(item.collectedAt)} (${fmtAge(item.collectedAt)}), sem data da fonte` : (item.date || ''));
+          ? `publicada ${fmtClock(item.publishedAt)} (${ageSpan(item.publishedAt)})`
+          : (item.collectedAt ? `coletada ${fmtClock(item.collectedAt)} (${ageSpan(item.collectedAt)}), sem data da fonte` : escapeHtml(item.date || ''));
 
         return `
           <div class="p-4 rounded-xl bg-slate-950/70 border ${isRecent ? 'border-cyan-500/30' : 'border-slate-800'} hover:border-slate-700 transition space-y-2.5">
@@ -4950,7 +5200,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
                 </span>
                 <span class="text-xs font-semibold text-slate-200">${escapeHtml(item.source)}</span>
               </div>
-              <span class="text-[11px] font-mono text-slate-400">${escapeHtml(whenLabel)}</span>
+              <span class="text-[11px] font-mono text-slate-400">${whenLabel}</span>
             </div>
             <h3 class="text-sm font-bold text-white leading-snug">${escapeHtml(item.title)}</h3>
             <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.content)}</p>
@@ -6296,11 +6546,35 @@ Retorne APENAS um JSON array com 4 notícias reais:
       asset.probGain90d = boot90 ? Math.round(boot90.probGain * 100) : null;
       asset.score = asset.probGain90d;
       asset.dataSource = 'B3 Real 10a (Brapi)';
+      asset.quoteError = null;
       asset.quoteTime = analysis.quoteTime || null;
       asset.updatedAt = new Date().toISOString();
       liveStatus.quotesAt = new Date().toISOString();
       saveToBrowserStorage();
       updateDataFreshnessBadge();
+      // Cache compartilhado entre abas: o card do Mercado reflete na hora.
+      renderMarketAssetsList();
+      if (state.selectedMarketTicker === analysis.ticker) renderSelectedMarketAsset();
+    }
+
+    // Ao abrir, papéis já analisados (cache local de 10a) entram no
+    // Mercado com o preço/horário do cache, sem esperar nova busca.
+    function pqHydrateAssetsFromCache() {
+      const cache = pqReadCache();
+      Object.keys(cache).forEach((ticker) => {
+        const entry = cache[ticker];
+        if (!entry || !(Number(entry.price) > 0)) return;
+        let asset = (state.marketAssets || []).find((a) => a.ticker === ticker);
+        if (!asset) return;
+        if (asset.price === null || asset.price === undefined) {
+          asset.price = Number(Number(entry.price).toFixed(2));
+          asset.changeDay = Number(entry.changeDay) || 0;
+          asset.quoteTime = entry.quoteTime || null;
+          asset.updatedAt = entry.fetchedAt ? new Date(entry.fetchedAt).toISOString() : null;
+          asset.dataSource = 'B3 Real 10a (Brapi, cache)';
+          asset.quoteError = null;
+        }
+      });
     }
 
     window.analyzeRealTicker = async function (overrideTicker = null, forceRefresh = false) {
@@ -6425,7 +6699,12 @@ Retorne APENAS um JSON array com 4 notícias reais:
           if (priceEl) priceEl.textContent = pqFmtBRL(analysis.price);
           if (metaEl) metaEl.textContent = `${pqQuoteMetaText(analysis)} • hoje ${pqFmtPct(analysis.changeDay / 100, 2)}`;
           const asset = state.marketAssets.find((a) => a.ticker === ticker);
-          if (asset) { asset.price = analysis.price; asset.changeDay = analysis.changeDay; asset.quoteTime = analysis.quoteTime; asset.updatedAt = new Date().toISOString(); }
+          if (asset) {
+            asset.price = analysis.price; asset.changeDay = analysis.changeDay;
+            asset.quoteTime = analysis.quoteTime; asset.updatedAt = new Date().toISOString(); asset.quoteError = null;
+            renderMarketAssetsList();
+            if (state.selectedMarketTicker === ticker) renderSelectedMarketAsset();
+          }
           liveStatus.quotesAt = new Date().toISOString();
           updateDataFreshnessBadge();
         } catch (_) { /* mantém última cotação e seu horário */ }
@@ -6896,7 +7175,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
     function startLiveEngine() {
       if (liveEngineTimer) return;
       liveEngineTimer = setInterval(() => {
-        updateDataFreshnessBadge();
+        refreshAgeLabels();
         if (document.hidden) return;
         liveEngineTick++;
         if (isB3TradingHours() && liveEngineTick % 2 === 0) {
@@ -6908,7 +7187,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
       }, 30000);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
-        updateDataFreshnessBadge();
+        refreshAgeLabels();
         const quotesStale = isB3TradingHours() && !isFresh(liveStatus.quotesAt, 90000);
         const macroStale = !isFresh(liveStatus.macroAt, 5 * 60000);
         if (quotesStale || macroStale) refreshAllLiveData({ silent: true }).catch(() => {});
@@ -6942,6 +7221,9 @@ Retorne APENAS um JSON array com 4 notícias reais:
         setCollectorBadge('Coletor: off (opcional)', false);
       }
       // Dados atuais já na abertura, sem depender do coletor.
+      pqHydrateAssetsFromCache();
+      renderMarketAssetsList();
+      renderSelectedMarketAsset();
       startLiveEngine();
       refreshAllLiveData({ silent: true }).catch(() => {});
     }
