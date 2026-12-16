@@ -307,11 +307,11 @@
               <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-mono font-bold">
                 CALENDÁRIO DINÂMICO DE RISCO
               </span>
-              <span id="cal-asset-badge" class="text-lg font-extrabold font-mono text-white">---</span>
-              <span id="cal-horizon-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold">---</span>
-              <span id="cal-today-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-400/50">---</span>
+              <span id="cal-asset-badge" class="text-lg font-extrabold font-mono text-white">Sem sinal selecionado</span>
+              <span id="cal-horizon-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold">calendário de pregão B3</span>
+              <span id="cal-today-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-400/50">carregando…</span>
             </div>
-            <p id="cal-news-title" class="text-xs text-slate-400 line-clamp-1">---</p>
+            <p id="cal-news-title" class="text-xs text-slate-400 line-clamp-1">Sem sinal ainda</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -333,7 +333,7 @@
                 <button onclick="shiftCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition" title="Mês anterior">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
                 </button>
-                <h3 id="cal-month-label" class="text-sm font-bold text-white capitalize min-w-[140px] text-center">---</h3>
+                <h3 id="cal-month-label" class="text-sm font-bold text-white capitalize min-w-[140px] text-center">mês atual</h3>
                 <button onclick="shiftCalendarMonth(1)" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition" title="Próximo mês">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
                 </button>
@@ -433,9 +433,9 @@
           <div class="flex items-start justify-between gap-2 mb-4">
             <div>
               <h3 class="text-sm font-bold text-white">Curva de Decaimento do Impacto da Notícia</h3>
-              <p id="decay-chart-subtitle" class="text-xs text-slate-400 mt-0.5">---</p>
+              <p id="decay-chart-subtitle" class="text-xs text-slate-400 mt-0.5">Sem sinal ainda — analise uma notícia ou um papel no Histórico Real</p>
             </div>
-            <span id="decay-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono text-[11px] border border-emerald-500/20">---</span>
+            <span id="decay-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono text-[11px] border border-emerald-500/20">sem sinal</span>
           </div>
           <div class="relative h-60 w-full">
             <canvas id="decayChart"></canvas>
@@ -446,7 +446,7 @@
           <div class="flex items-start justify-between gap-2 mb-4">
             <div>
               <h3 class="text-sm font-bold text-white">Distribuição Probabilística de Cenários</h3>
-              <p id="scenario-chart-subtitle" class="text-xs text-slate-400 mt-0.5">---</p>
+              <p id="scenario-chart-subtitle" class="text-xs text-slate-400 mt-0.5">Sem posições/sinal ainda — nenhum cenário é fabricado aqui</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono text-[11px] border border-slate-700" title="Cenários heurísticos; probabilidade estatística real fica no Histórico Real (bootstrap)">Cenários (heurística)</span>
           </div>
@@ -648,12 +648,12 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span id="ma-ticker" class="text-2xl font-extrabold font-mono text-white">---</span>
-              <span id="ma-class-badge" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold">---</span>
-              <span id="ma-sector-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold">---</span>
-              <span id="ma-source-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono border bg-slate-800 text-slate-300 border-slate-700">---</span>
+              <span id="ma-ticker" class="text-2xl font-extrabold font-mono text-white">—</span>
+              <span id="ma-class-badge" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold">—</span>
+              <span id="ma-sector-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold">—</span>
+              <span id="ma-source-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono border bg-slate-800 text-slate-300 border-slate-700">carregando cotação…</span>
             </div>
-            <p id="ma-name" class="text-xs text-slate-300">---</p>
+            <p id="ma-name" class="text-xs text-slate-300">—</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -828,15 +828,15 @@
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span id="pq-head-ticker" class="text-2xl font-extrabold font-mono text-white">---</span>
-                <span id="pq-head-yield" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">---</span>
-                <span id="pq-head-period" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-mono">---</span>
+                <span id="pq-head-ticker" class="text-2xl font-extrabold font-mono text-white">—</span>
+                <span id="pq-head-yield" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">—</span>
+                <span id="pq-head-period" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-mono">—</span>
               </div>
-              <p id="pq-head-name" class="text-xs text-slate-300">---</p>
+              <p id="pq-head-name" class="text-xs text-slate-300">—</p>
             </div>
             <div class="text-left lg:text-right">
               <div id="pq-head-price" class="text-2xl font-extrabold font-mono text-white">R$ 0,00</div>
-              <div id="pq-head-quote-meta" class="text-[11px] font-mono text-slate-400">---</div>
+              <div id="pq-head-quote-meta" class="text-[11px] font-mono text-slate-400">—</div>
             </div>
           </div>
           <div id="pq-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
@@ -894,7 +894,7 @@
               <h3 class="text-sm font-bold text-white">Probabilidades de Ganho por Valor Investido</h3>
               <p class="text-[11px] text-slate-400">Bootstrap de 4.000 simulações sorteando os retornos diários reais ajustados. Cenários: pessimista = percentil 10, central = mediana, otimista = percentil 90.</p>
             </div>
-            <span id="pq-prob-invested-label" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-mono text-xs border border-slate-700">---</span>
+            <span id="pq-prob-invested-label" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-mono text-xs border border-slate-700">—</span>
           </div>
           <div id="pq-prob-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
           <p class="text-[11px] text-slate-500 leading-relaxed">O bootstrap trata os dias como independentes: não captura sequência, notícia nem mudança de regime da empresa. Use como régua de risco histórico, não como previsão.</p>
@@ -1461,7 +1461,7 @@
       <div class="flex items-start justify-between">
         <div>
           <h3 class="text-base font-bold text-white">Ajustar Cotação Atual</h3>
-          <p id="price-modal-subtitle" class="text-xs text-slate-400 mt-0.5">---</p>
+          <p id="price-modal-subtitle" class="text-xs text-slate-400 mt-0.5">—</p>
         </div>
         <button onclick="closeQuickPriceModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">✕</button>
       </div>
@@ -1880,7 +1880,7 @@ create policy "Acesso apenas do dono"
       const q = liveStatus.quotesAt, m = liveStatus.macroAt;
       if (!q && !m) { el.textContent = 'Dados: aguardando 1ª atualização…'; return; }
       const stale = isB3TradingHours() && !isFresh(q || m, 5 * 60000);
-      el.textContent = `Cotações ${fmtAge(q)} • Macro ${fmtAge(m)}${isB3TradingHours() ? ' • auto 1 min' : ' • pregão fechado'}`;
+      el.textContent = `Cotações buscadas ${fmtAge(q)} • Macro buscado ${fmtAge(m)}${isB3TradingHours() ? ' • auto 1 min' : ' • pregão fechado'}`;
       el.className = 'shrink-0 hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 border text-[10px] font-mono ' +
         (stale ? 'border-amber-500/50 text-amber-300' : 'border-emerald-500/40 text-emerald-300');
     }
@@ -1890,11 +1890,38 @@ create policy "Acesso apenas do dono"
       try { return await fetch(url, { ...options, signal: ctrl.signal }); }
       finally { clearTimeout(timer); }
     }
+    // Número seguro vindo de fonte externa/estado salvo: aceita número ou
+    // string numérica ("1.19"/"1,19"); null/''/boolean/objeto/NaN/Infinity
+    // viram null. Nenhuma formatação do app pode exibir NaN/undefined.
+    function safeNum(v) {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+      if (typeof v === 'string') {
+        const t = v.trim();
+        if (!t) return null;
+        const n = Number(t.includes(',') && !t.includes('.') ? t.replace(',', '.') : t);
+        return Number.isFinite(n) ? n : null;
+      }
+      return null;
+    }
     function fmtNumOrDash(v, digits = 2) {
-      return Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v).toFixed(digits) : '—';
+      const n = safeNum(v);
+      return n === null ? '—' : n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
     }
     function fmtPctOrDash(v, digits = 1) {
-      return Number.isFinite(Number(v)) && v !== null && v !== '' ? `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(digits)}%` : '—';
+      const n = safeNum(v);
+      return n === null ? '—' : `${n >= 0 ? '+' : ''}${n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
+    }
+    // Dinheiro pt-BR ou "—" honesto. maxDigits permite provento com até
+    // 4 casas sem zeros à toa (R$ 1,19 / R$ 0,1234).
+    function fmtMoneyOrDash(v, maxDigits = 2, currency = 'R$') {
+      const n = safeNum(v);
+      if (n === null) return '—';
+      return `${currency} ${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, maxDigits) })}`;
+    }
+    function fmtSignedMoneyOrDash(v, maxDigits = 2, currency = 'R$') {
+      const n = safeNum(v);
+      if (n === null) return '—';
+      return `${n >= 0 ? '+' : '-'}${fmtMoneyOrDash(Math.abs(n), maxDigits, currency)}`;
     }
 
     function showToast(message, type = 'info') {
@@ -2893,8 +2920,9 @@ create policy "Acesso apenas do dono"
         .filter((h) => Number(h.close) > 0)
         .map((h) => ({ date: h.date, close: Number(h.close), adj: Number(h.adjustedClose) > 0 ? Number(h.adjustedClose) : Number(h.close) }));
       const histRaw = hist.map((h) => h.adj);
-      const price = Number(q.regularMarketPrice);
-      const changeDay = Number(q.regularMarketChangePercent || 0);
+      const price = safeNum(q.regularMarketPrice);
+      if (!(price > 0)) throw new Error('Cotação inválida na Brapi');
+      const changeDay = safeNum(q.regularMarketChangePercent) ?? 0;
       const pctFrom = (sessionsAgo) => {
         const ref = histRaw.length > sessionsAgo ? histRaw[histRaw.length - 1 - sessionsAgo] : null;
         return ref > 0 ? Number((((histRaw[histRaw.length - 1] / ref) - 1) * 100).toFixed(2)) : null;
@@ -2933,9 +2961,9 @@ create policy "Acesso apenas do dono"
         changeDay: Number(changeDay.toFixed(2)),
         change30d: pctFrom(21),
         change12m: pctFrom(252),
-        min52w: q.fiftyTwoWeekLow ? Number(q.fiftyTwoWeekLow) : null,
-        max52w: q.fiftyTwoWeekHigh ? Number(q.fiftyTwoWeekHigh) : null,
-        pl: q.priceEarnings ? Number(q.priceEarnings) : null,
+        min52w: safeNum(q.fiftyTwoWeekLow),
+        max52w: safeNum(q.fiftyTwoWeekHigh),
+        pl: safeNum(q.priceEarnings),
         volatility: vol,
         rsi,
         histRaw,
@@ -2947,17 +2975,18 @@ create policy "Acesso apenas do dono"
     // Aplica cotação real num ativo do catálogo sem inventar campos.
     function applyQuoteToAsset(asset, quote) {
       if (!asset || !quote) return;
-      asset.price = Number(quote.price.toFixed(2));
-      asset.changeDay = quote.changeDay;
+      if (!(safeNum(quote.price) > 0)) return;
+      asset.price = Number(safeNum(quote.price).toFixed(2));
+      asset.changeDay = safeNum(quote.changeDay) ?? 0;
       if (quote.change30d !== null) asset.change30d = quote.change30d;
       if (quote.change12m !== null) asset.change12m = quote.change12m;
       if (quote.min52w) asset.min52w = quote.min52w;
       if (quote.max52w) asset.max52w = quote.max52w;
-      if (quote.pl) { asset.plOrPvp = Number(quote.pl.toFixed(2)); asset.plOrPvpLabel = 'P/L'; }
+      if (safeNum(quote.pl) !== null) { asset.plOrPvp = Number(safeNum(quote.pl).toFixed(2)); asset.plOrPvpLabel = 'P/L'; }
       if (quote.volatility !== null) asset.volatility = quote.volatility;
       if (quote.rsi !== null) asset.rsi = quote.rsi;
       if (quote.histRaw && quote.histRaw.length >= 20) {
-        asset.history252 = quote.histRaw.slice(-252).map((v) => Number(v.toFixed(2)));
+        asset.history252 = quote.histRaw.slice(-252).filter((v) => safeNum(v) > 0).map((v) => Number(safeNum(v).toFixed(2)));
         asset.historyReal = true;
       }
       asset.riskLevel = asset.volatility === null ? asset.riskLevel
@@ -3336,7 +3365,7 @@ Gere 1 ou 2 recomendações relevantes.`;
         const up = m.changePct > 0, down = m.changePct < 0;
         const color = up ? 'text-emerald-400' : down ? 'text-rose-400' : 'text-slate-400';
         const arrow = up ? '▲' : down ? '▼' : '•';
-        const pctStr = !has || m.changePct === null || m.changePct === undefined ? '' : m.changePct === 0 ? 'estável' : `${up ? '+' : ''}${Number(m.changePct).toFixed(2)}%`;
+        const pctStr = !has || safeNum(m.changePct) === null ? '' : safeNum(m.changePct) === 0 ? 'estável' : fmtPctOrDash(m.changePct, 2);
         let meta = '';
         if (has && m.symbol === 'SELIC') {
           // Meta vigente: data de vigência da fonte, nunca idade em minutos.
@@ -3390,7 +3419,7 @@ Gere 1 ou 2 recomendações relevantes.`;
       const tokenNote = getBrapiToken() ? 'fonte indisponível agora' : 'requer token gratuito Brapi';
       if (ibovRes.status === 'fulfilled' && ibovRes.value?.price) {
         setItem('IBOV', {
-          value: Math.round(ibovRes.value.price).toLocaleString('pt-BR'),
+          value: fmtNumOrDash(ibovRes.value.price, 0),
           changePct: ibovRes.value.changeDay, statusNote: null,
           source: 'Brapi (B3)', updatedAt: ibovRes.value.quoteTime || nowIso
         });
@@ -3400,7 +3429,7 @@ Gere 1 ou 2 recomendações relevantes.`;
       }
       if (ifixRes.status === 'fulfilled' && ifixRes.value?.price) {
         setItem('IFIX', {
-          value: `R$ ${ifixRes.value.price.toFixed(2).replace('.', ',')}`,
+          value: fmtMoneyOrDash(ifixRes.value.price),
           label: 'XFIX11 (IFIX)',
           changePct: ifixRes.value.changeDay, statusNote: null,
           source: 'Brapi (XFIX11)', updatedAt: ifixRes.value.quoteTime || nowIso
@@ -3414,16 +3443,16 @@ Gere 1 ou 2 recomendações relevantes.`;
         const pct = parseFlexibleNumber(usdRes.value.pctChange, 0);
         if (bid > 0) {
           setItem('USDBRL', {
-            value: `R$ ${bid.toFixed(2).replace('.', ',')}`,
+            value: fmtMoneyOrDash(bid),
             changePct: pct,
             source: 'AwesomeAPI', statusNote: null, updatedAt: awesomeQuoteTime(usdRes.value) || nowIso
           });
           updatedAny = true;
         }
       }
-      if (selicVal.status === 'fulfilled' && selicVal.value && selicVal.value.value !== null) {
+      if (selicVal.status === 'fulfilled' && selicVal.value && safeNum(selicVal.value.value) !== null) {
         setItem('SELIC', {
-          value: `${selicVal.value.value.toFixed(2).replace('.', ',')}% a.a.`,
+          value: `${fmtNumOrDash(selicVal.value.value)}% a.a.`,
           changePct: null, statusNote: null,
           source: 'BCB (SGS 432)',
           effectiveDate: selicVal.value.date || null,
@@ -3436,7 +3465,7 @@ Gere 1 ou 2 recomendações relevantes.`;
         const pct = parseFlexibleNumber(btcRes.value.pctChange, 0);
         if (bid > 0) {
           setItem('BTC', {
-            value: `US$ ${Math.round(bid).toLocaleString('pt-BR')}`,
+            value: fmtMoneyOrDash(bid, 2, 'US$'),
             changePct: pct,
             source: 'AwesomeAPI', statusNote: null, updatedAt: awesomeQuoteTime(btcRes.value) || nowIso
           });
@@ -3926,7 +3955,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
         saveToBrowserStorage();
         renderMarketTab();
         liveStatus.quotesAt = new Date().toISOString(); updateDataFreshnessBadge();
-        showToast(`${cleanTicker}: ${assetObj.currency} ${assetObj.price.toFixed(2)} • ${assetObj.dataSource} • cotação ${fmtClock(assetObj.quoteTime)} (${fmtAge(assetObj.quoteTime)})`, 'success');
+        showToast(`${cleanTicker}: ${assetObj.currency} ${fmtNumOrDash(assetObj.price)} • ${assetObj.dataSource} • cotação ${fmtClock(assetObj.quoteTime)} (${fmtAge(assetObj.quoteTime)})`, 'success');
       } catch (err) {
         const localMatch = state.marketAssets.find((a) =>
           a.ticker.toUpperCase().includes(rawTicker) || a.name.toUpperCase().includes(rawTicker)
@@ -3992,7 +4021,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
       saveToBrowserStorage();
       closeQuickPriceModal();
       renderMarketTab();
-      showToast(`Cotação de ${asset.ticker} atualizada para ${asset.currency} ${asset.price.toFixed(2)}!`, 'success');
+      showToast(`Cotação de ${asset.ticker} atualizada para ${asset.currency} ${fmtNumOrDash(asset.price)}!`, 'success');
     };
 
     window.selectMarketAsset = function (ticker) {
@@ -4049,15 +4078,15 @@ Retorne APENAS um JSON array com 4 notícias reais:
         source: asset.dataSource || 'Brapi (B3)',
         credibilityKey: 'tier1',
         url: buildGoogleFinanceUrl(asset),
-        title: `Histórico real: ${asset.ticker} (${asset.name}) — mediana ${state.marketProjHorizon}d ${proj.basePct >= 0 ? '+' : ''}${proj.basePct.toFixed(1)}%, prob. lucro ${gainProb}%`,
-        content: `Preço ${asset.currency} ${asset.price.toFixed(2)} (${asset.dataSource}, cotação ${fmtClock(asset.quoteTime)}) | DY 12m: ${asset.dy ?? '—'}% | RSI(14): ${asset.rsi ?? '—'} | Bootstrap de 10 anos ajustados.`,
+        title: `Histórico real: ${asset.ticker} (${asset.name}) — mediana ${state.marketProjHorizon}d ${fmtPctOrDash(proj.basePct, 1)}, prob. lucro ${safeNum(gainProb) === null ? '—' : fmtNumOrDash(gainProb, 0) + '%'}`,
+        content: `Preço ${asset.currency} ${fmtNumOrDash(asset.price)} (${asset.dataSource}, cotação ${fmtClock(asset.quoteTime)}) | DY 12m: ${safeNum(asset.dy) === null ? '—' : fmtPctOrDash(asset.dy, 2).replace('+', '')} | RSI(14): ${safeNum(asset.rsi) === null ? '—' : fmtNumOrDash(asset.rsi, 0)} | Bootstrap de 10 anos ajustados.`,
         engine: 'Bootstrap histórico real (Brapi)',
         influenceScore: Math.round(calc.iin),
         sentimentScore: sentScore,
         macroImpactScore: 78,
         impactDurationLabel: `${state.marketProjHorizon} dias (Projeção ${horizon})`,
         impactDecayCurve: [92, 85, 76, 65, 54, 42, 30],
-        summary: `Probabilidade histórica de lucro em ${state.marketProjHorizon}d: ${gainProb}% (bootstrap 10a). Estatística do passado, não promessa.`,
+        summary: `Probabilidade histórica de lucro em ${state.marketProjHorizon}d: ${safeNum(gainProb) === null ? '—' : fmtNumOrDash(gainProb, 0) + '%'} (bootstrap 10a). Estatística do passado, não promessa.`,
         recommendations: [
           {
             asset: asset.ticker,
@@ -4071,7 +4100,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
             lossProbability: calc.lossProb,
             gainProbability: calc.gainProb,
             scenarios: { optimistic: opt, base: Math.max(0, rem - opt), pessimistic: calc.lossProb },
-            rationale: `Mediana +${state.marketProjHorizon}d: ${asset.currency} ${proj.finalBase.toFixed(2)} (${proj.basePct >= 0 ? '+' : ''}${proj.basePct.toFixed(1)}%); p10 ${asset.currency} ${proj.finalPess.toFixed(2)}, p90 ${asset.currency} ${proj.finalOpt.toFixed(2)}.`,
+            rationale: `Mediana +${state.marketProjHorizon}d: ${asset.currency} ${fmtNumOrDash(proj.finalBase)} (${fmtPctOrDash(proj.basePct, 1)}); p10 ${asset.currency} ${fmtNumOrDash(proj.finalPess)}, p90 ${asset.currency} ${fmtNumOrDash(proj.finalOpt)}.`,
             schedule: sched,
             userTrade: null,
             feedback: { status: 'Pendente', actualReturn: null, notes: '' }
@@ -4154,18 +4183,18 @@ Retorne APENAS um JSON array com 4 notícias reais:
                 : a.quoteError === 'error' ? 'fonte indisponível — tentando de novo no polling'
                 : 'carregando cotação…'}</div>
             </td>
-            <td class="py-3 px-3 text-right font-mono font-semibold text-white whitespace-nowrap">${a.price === null || a.price === undefined ? '—' : `${escapeHtml(a.currency)} ${Number(a.price).toFixed(2)}`}</td>
+            <td class="py-3 px-3 text-right font-mono font-semibold text-white whitespace-nowrap">${safeNum(a.price) === null ? '—' : `${escapeHtml(a.currency)} ${fmtNumOrDash(a.price)}`}</td>
             <td class="py-3 px-3 text-right font-mono font-semibold whitespace-nowrap ${a.change30d === null || a.change30d === undefined ? 'text-slate-500' : a.change30d >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPctOrDash(a.change30d)}</td>
-            <td class="py-3 px-3 text-right font-mono text-sky-300 whitespace-nowrap">${a.dy === null || a.dy === undefined ? '—' : `${Number(a.dy).toFixed(1)}%`}</td>
+            <td class="py-3 px-3 text-right font-mono text-sky-300 whitespace-nowrap">${safeNum(a.dy) === null ? '—' : fmtPctOrDash(a.dy, 1).replace('+', '')}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
               ${a.riskLevel ? `<span class="px-2 py-0.5 rounded-md border text-[10px] font-semibold ${getRiskBadgeClass(a.riskLevel)}">${escapeHtml(a.riskLevel)}</span>` : '<span class="text-slate-500 text-[10px]">—</span>'}
-              <div class="text-[10px] font-mono ${rsiColor} mt-0.5">RSI ${a.rsi ?? '—'}</div>
+              <div class="text-[10px] font-mono ${rsiColor} mt-0.5">RSI ${safeNum(a.rsi) === null ? '—' : fmtNumOrDash(a.rsi, 0)}</div>
             </td>
             <td class="py-3 px-3 text-center font-mono whitespace-nowrap">
-              ${proj ? `<span class="${proj.basePct >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${proj.basePct >= 0 ? '+' : ''}${proj.basePct.toFixed(1)}%</span><div class="text-[9px] text-slate-500">mediana 90d real</div>` : '<span class="text-slate-500">—</span><div class="text-[9px] text-slate-600">analise 10a</div>'}
+              ${proj ? `<span class="${safeNum(proj.basePct) >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${fmtPctOrDash(proj.basePct, 1)}</span><div class="text-[9px] text-slate-500">mediana 90d real</div>` : '<span class="text-slate-500">—</span><div class="text-[9px] text-slate-600">analise 10a</div>'}
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
-              ${prob === null ? '<span class="text-slate-500 font-mono text-xs">—</span>' : `<span class="inline-flex items-center justify-center px-2 h-7 rounded-lg font-mono font-bold text-xs ${prob >= 60 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : prob >= 45 ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${prob}%</span>`}
+              ${prob === null ? '<span class="text-slate-500 font-mono text-xs">—</span>' : `<span class="inline-flex items-center justify-center px-2 h-7 rounded-lg font-mono font-bold text-xs ${prob >= 60 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : prob >= 45 ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${safeNum(prob) === null ? '—' : fmtNumOrDash(prob, 0) + '%'}</span>`}
             </td>
           </tr>
         `;
@@ -4176,12 +4205,12 @@ Retorne APENAS um JSON array com 4 notícias reais:
       const asset = state.marketAssets.find((a) => a.ticker === state.selectedMarketTicker) || state.marketAssets[0];
       if (!asset) return;
       state.selectedMarketTicker = asset.ticker;
-      const hasPrice = asset.price !== null && asset.price !== undefined;
+      const hasPrice = safeNum(asset.price) !== null;
       document.getElementById('ma-ticker').textContent = asset.ticker;
       document.getElementById('ma-class-badge').textContent = asset.assetClass;
       document.getElementById('ma-sector-badge').textContent = asset.sector;
       document.getElementById('ma-name').textContent = `${asset.name} • ${asset.gfSymbol || asset.ticker}`;
-      document.getElementById('ma-price').textContent = hasPrice ? `${asset.currency} ${Number(asset.price).toFixed(2)}` : '—';
+      document.getElementById('ma-price').textContent = hasPrice ? `${asset.currency} ${fmtNumOrDash(asset.price)}` : '—';
       document.getElementById('ma-gf-link').href = buildGoogleFinanceUrl(asset);
       const srcBadge = document.getElementById('ma-source-badge');
       const stale = hasPrice && isB3TradingHours() && !isFresh(asset.quoteTime || asset.updatedAt, 15 * 60000);
@@ -4201,7 +4230,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
         `${ch('Hoje', asset.changeDay)}<span class="text-slate-600 mx-1">•</span>${ch('30d', asset.change30d)}<span class="text-slate-600 mx-1">•</span>${ch('12m', asset.change12m)}`;
       const hist = asset.historyReal && Array.isArray(asset.history252) ? asset.history252 : [];
       const hist90 = hist.slice(-90);
-      const range90 = hist90.length >= 20 ? `${Math.min(...hist90).toFixed(1)} / ${Math.max(...hist90).toFixed(1)}` : '—';
+      const range90 = hist90.length >= 20 ? `${fmtNumOrDash(Math.min(...hist90), 1)} / ${fmtNumOrDash(Math.max(...hist90), 1)}` : '—';
       const prob90 = computeFutureProjection(asset, 90);
       const rsiStatus = asset.rsi === null || asset.rsi === undefined ? '' : asset.rsi >= 70 ? 'Sobrecomprado' : asset.rsi <= 35 ? 'Sobrevendido' : 'Neutro';
       const metric = (label, value, cls = 'text-white') => `
@@ -4210,13 +4239,13 @@ Retorne APENAS um JSON array com 4 notícias reais:
           <div class="font-mono font-bold text-sm ${cls} mt-0.5">${value}</div>
         </div>`;
       document.getElementById('ma-metrics-grid').innerHTML = [
-        metric('Dividend Yield 12m', asset.dy === null || asset.dy === undefined ? '—' : `${Number(asset.dy).toFixed(2)}%`, 'text-emerald-400'),
+        metric('Dividend Yield 12m', safeNum(asset.dy) === null ? '—' : fmtPctOrDash(asset.dy, 2).replace('+', ''), 'text-emerald-400'),
         metric(escapeHtml(asset.plOrPvpLabel || 'P/L'), fmtNumOrDash(asset.plOrPvp)),
-        metric('Mín / Máx 52s', asset.min52w && asset.max52w ? `${Number(asset.min52w).toFixed(1)} / ${Number(asset.max52w).toFixed(1)}` : '—'),
-        metric('Volatilidade real', asset.volatility === null || asset.volatility === undefined ? '—' : `${asset.volatility}% a.a.`, 'text-amber-300'),
-        metric('RSI (14) real', asset.rsi === null || asset.rsi === undefined ? '—' : `${asset.rsi} <span class="text-[9px] font-sans font-normal text-slate-400">${rsiStatus}</span>`, 'text-sky-300'),
+        metric('Mín / Máx 52s', safeNum(asset.min52w) !== null && safeNum(asset.max52w) !== null ? `${fmtNumOrDash(asset.min52w, 1)} / ${fmtNumOrDash(asset.max52w, 1)}` : '—'),
+        metric('Volatilidade real', safeNum(asset.volatility) === null ? '—' : `${fmtNumOrDash(asset.volatility, 0)}% a.a.`, 'text-amber-300'),
+        metric('RSI (14) real', safeNum(asset.rsi) === null ? '—' : `${fmtNumOrDash(asset.rsi, 0)} <span class="text-[9px] font-sans font-normal text-slate-400">${rsiStatus}</span>`, 'text-sky-300'),
         metric('Faixa real 90 pregões', range90),
-        metric('Prob. lucro 90d (10a)', prob90 ? `${Math.round(prob90.probGain * 100)}%` : '—', 'text-emerald-400'),
+        metric('Prob. lucro 90d (10a)', prob90 && safeNum(prob90.probGain) !== null ? `${Math.round(safeNum(prob90.probGain) * 100)}%` : '—', 'text-emerald-400'),
         metric('Última atualização', asset.updatedAt ? ageSpan(asset.quoteTime || asset.updatedAt) : '—', stale ? 'text-amber-300' : 'text-slate-200')
       ].join('');
       document.querySelectorAll('.hrange-btn').forEach((b) => {
@@ -4235,12 +4264,12 @@ Retorne APENAS um JSON array com 4 notícias reais:
       document.getElementById('ma-projection-summary').innerHTML = proj ? `
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-white">Projeção bootstrap 10a (+${state.marketProjHorizon} dias)</span>
-          <span class="text-[10px] font-mono text-emerald-300">${Math.round(proj.probGain * 100)}% de lucro histórico</span>
+          <span class="text-[10px] font-mono text-emerald-300">${safeNum(proj.probGain) === null ? '—' : Math.round(safeNum(proj.probGain) * 100) + '%'} de lucro histórico</span>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center font-mono">
-          <div class="p-2 rounded-xl bg-emerald-950/40 border border-emerald-500/30"><div class="text-[9px] text-emerald-300">P90</div><div class="text-xs font-bold text-emerald-300 mt-0.5">${asset.currency} ${proj.finalOpt.toFixed(2)}</div><div class="text-[10px] text-emerald-400">${fmtPctOrDash(proj.optPct)}</div></div>
-          <div class="p-2 rounded-xl bg-sky-950/40 border border-sky-500/30"><div class="text-[9px] text-sky-300">MEDIANA</div><div class="text-xs font-bold text-sky-200 mt-0.5">${asset.currency} ${proj.finalBase.toFixed(2)}</div><div class="text-[10px] text-sky-300">${fmtPctOrDash(proj.basePct)}</div></div>
-          <div class="p-2 rounded-xl bg-rose-950/40 border border-rose-500/30"><div class="text-[9px] text-rose-300">P10</div><div class="text-xs font-bold text-rose-200 mt-0.5">${asset.currency} ${proj.finalPess.toFixed(2)}</div><div class="text-[10px] text-rose-400">${fmtPctOrDash(proj.pessPct)}</div></div>
+          <div class="p-2 rounded-xl bg-emerald-950/40 border border-emerald-500/30"><div class="text-[9px] text-emerald-300">P90</div><div class="text-xs font-bold text-emerald-300 mt-0.5">${asset.currency} ${fmtNumOrDash(proj.finalOpt)}</div><div class="text-[10px] text-emerald-400">${fmtPctOrDash(proj.optPct)}</div></div>
+          <div class="p-2 rounded-xl bg-sky-950/40 border border-sky-500/30"><div class="text-[9px] text-sky-300">MEDIANA</div><div class="text-xs font-bold text-sky-200 mt-0.5">${asset.currency} ${fmtNumOrDash(proj.finalBase)}</div><div class="text-[10px] text-sky-300">${fmtPctOrDash(proj.basePct)}</div></div>
+          <div class="p-2 rounded-xl bg-rose-950/40 border border-rose-500/30"><div class="text-[9px] text-rose-300">P10</div><div class="text-xs font-bold text-rose-200 mt-0.5">${asset.currency} ${fmtNumOrDash(proj.finalPess)}</div><div class="text-[10px] text-rose-400">${fmtPctOrDash(proj.pessPct)}</div></div>
         </div>
         <p class="text-[11px] text-slate-400 leading-relaxed">Estatística dos retornos reais ajustados por proventos. Passado não garante futuro.</p>`
         : `
@@ -4306,7 +4335,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
           plugins: {
             legend: { display: true, position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 10 } } },
             tooltip: { backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1,
-              callbacks: { label: (c) => c.parsed.y !== null ? ` ${c.dataset.label}: ${asset.currency} ${c.parsed.y.toFixed(2)}` : '' } }
+              callbacks: { label: (c) => safeNum(c.parsed.y) !== null ? ` ${c.dataset.label}: ${asset.currency} ${fmtNumOrDash(c.parsed.y)}` : '' } }
           },
           scales: {
             y: { grid: { color: 'rgba(51,65,85,0.3)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 }, callback: (v) => `${asset.currency} ${v}` } },
@@ -4323,8 +4352,13 @@ Retorne APENAS um JSON array com 4 notícias reais:
       Object.values(pqRealAnalyses).forEach((analysis) => {
         const next = analysis.dividendStats?.nextAnnounced;
         if (next && next.exDate >= today) {
-          events.push({ ticker: analysis.ticker, exDate: next.exDate, dataCom: next.dataCom || null,
-            value: next.value, type: next.type || 'Provento', paymentDate: next.paymentDate || null });
+          // nextAnnounced é o grupo por data ex {exDate, comDate, totalRate,
+          // byLabel, paymentDates} — mapear para a agenda sem inventar campo.
+          const labels = Object.keys(next.byLabel || {}).map((l) =>
+            l === 'JCP' ? 'JCP' : l.charAt(0) + l.slice(1).toLowerCase());
+          events.push({ ticker: analysis.ticker, exDate: next.exDate, dataCom: next.comDate || null,
+            value: safeNum(next.totalRate), type: labels.length ? labels.join(' + ') : 'Provento',
+            paymentDate: (next.paymentDates || [])[0] || null });
         }
       });
       return events.sort((a, b) => a.exDate.localeCompare(b.exDate));
@@ -4345,7 +4379,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
             <span class="font-mono text-[10px] font-bold text-cyan-300">Data-com ${ev.dataCom ? formatDateBR(ev.dataCom) : '—'} • Ex ${formatDateBR(ev.exDate)}</span>
             <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">${escapeHtml(ev.ticker)}</span>
           </div>
-          <div class="text-xs font-bold text-white">${escapeHtml(ev.type)} de R$ ${Number(ev.value).toFixed(4).replace('.', ',')}/ação</div>
+          <div class="text-xs font-bold text-white">${escapeHtml(ev.type)}${ev.value !== null && ev.value !== undefined ? ` de ${fmtMoneyOrDash(ev.value, 4)}/ação` : ' (valor não informado pela fonte)'}</div>
           <p class="text-[11px] text-slate-400 leading-snug">Compre até a data-com para ter direito.${ev.paymentDate ? ` Pagamento em ${formatDateBR(ev.paymentDate)}.` : ''} Fonte: Brapi (anunciado).</p>
         </div>`).join('');
     }
@@ -4585,14 +4619,14 @@ Retorne APENAS um JSON array com 4 notícias reais:
             <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
               <div class="text-[9px] text-slate-400">MINHA COMPRA</div>
               <div class="text-white font-bold mt-0.5">${formatDateBR(trade.buyDate)}</div>
-              <div class="text-[10px] text-slate-400">${trade.buyPrice ? `Preço: ${Number(trade.buyPrice).toFixed(2)}` : 'Preço n/i'}</div>
+              <div class="text-[10px] text-slate-400">${safeNum(trade.buyPrice) !== null ? `Preço: ${fmtNumOrDash(trade.buyPrice)}` : 'Preço n/i'}</div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
               <div class="text-[9px] text-slate-400">RESULTADO</div>
               <div class="font-bold mt-0.5 ${comp.returnPct === null ? 'text-slate-300' : comp.returnPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-                ${comp.returnPct === null ? 'Em aberto' : `${comp.returnPct >= 0 ? '+' : ''}${comp.returnPct.toFixed(2)}%`}
+                ${safeNum(comp.returnPct) === null ? 'Em aberto' : fmtPctOrDash(comp.returnPct, 2)}
               </div>
-              <div class="text-[10px] text-slate-400">${comp.profitMoney !== null ? `${comp.profitMoney >= 0 ? '+' : ''}R$ ${comp.profitMoney.toFixed(2)}` : (trade.investedAmount ? `Aporte: R$ ${trade.investedAmount}` : 'Sem venda')}</div>
+              <div class="text-[10px] text-slate-400">${safeNum(comp.profitMoney) !== null ? fmtSignedMoneyOrDash(comp.profitMoney) : (safeNum(trade.investedAmount) !== null ? `Aporte: ${fmtMoneyOrDash(trade.investedAmount)}` : 'Sem venda')}</div>
             </div>
           </div>
           <p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(comp.timingText)}</p>
@@ -4757,7 +4791,12 @@ Retorne APENAS um JSON array com 4 notícias reais:
       if (decayChartInstance) decayChartInstance.destroy();
       if (scenarioChartInstance) scenarioChartInstance.destroy();
 
-      if (!signalItem) return;
+      if (!signalItem) {
+        document.getElementById('decay-chart-subtitle').textContent = 'Sem sinal ainda — analise uma notícia ou um papel no Histórico Real';
+        document.getElementById('decay-badge').textContent = 'sem sinal';
+        document.getElementById('scenario-chart-subtitle').textContent = 'Sem posições/sinal ainda — nenhum cenário é fabricado aqui';
+        return;
+      }
 
       const { analysis, rec } = signalItem;
       const horizonLabels = rec.horizon === 'Diário'
@@ -4928,7 +4967,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
         const pct = ((sellPrice - buyPrice) / buyPrice) * 100;
         const money = !isNaN(amount) && amount > 0 ? amount * (pct / 100) : null;
         retText = `<div class="mt-1.5 pt-1.5 border-t border-slate-800 font-mono font-bold ${pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-          Resultado Calculado: ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% ${money !== null ? `(${money >= 0 ? '+' : ''}R$ ${money.toFixed(2)})` : ''}
+          Resultado Calculado: ${fmtPctOrDash(pct, 2)} ${safeNum(money) !== null ? `(${fmtSignedMoneyOrDash(money)})` : ''}
         </div>`;
       }
 
@@ -5236,9 +5275,9 @@ Retorne APENAS um JSON array com 4 notícias reais:
       state.calibration.wMacro = wMacro;
 
       const sum = wCred + wSent + wMacro;
-      const nCred = (wCred / sum).toFixed(2);
-      const nSent = (wSent / sum).toFixed(2);
-      const nMacro = (wMacro / sum).toFixed(2);
+      const nCred = fmtNumOrDash(sum > 0 ? wCred / sum : null);
+      const nSent = fmtNumOrDash(sum > 0 ? wSent / sum : null);
+      const nMacro = fmtNumOrDash(sum > 0 ? wMacro / sum : null);
 
       document.getElementById('val-w-cred').textContent = `${wCred}%`;
       document.getElementById('val-w-sent').textContent = `${wSent}%`;
@@ -5250,7 +5289,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
 
       const factor = RISK_PROFILE_FACTORS[state.calibration.riskProfile];
       document.getElementById('formula-pap-display').textContent =
-        `PAP = Clamp(ProbBase × ${factor.toFixed(2)} × (1.35 - IIN/200), 5%, 92%)`;
+        `PAP = Clamp(ProbBase × ${fmtNumOrDash(factor)} × (1.35 - IIN/200), 5%, 92%)`;
 
       document.querySelectorAll('.profile-btn').forEach((btn) => {
         const active = btn.dataset.profile === state.calibration.riskProfile;
@@ -5260,8 +5299,8 @@ Retorne APENAS um JSON array com 4 notícias reais:
       });
 
       const sim = computeCalibratedMetrics(85, 78, 80, 30);
-      document.getElementById('sim-iin').textContent = sim.iin.toFixed(1);
-      document.getElementById('sim-pap').textContent = `${sim.lossProb}%`;
+      document.getElementById('sim-iin').textContent = fmtNumOrDash(sim.iin, 1);
+      document.getElementById('sim-pap').textContent = safeNum(sim.lossProb) === null ? '—' : `${fmtNumOrDash(sim.lossProb, 0)}%`;
     };
 
     window.setRiskProfile = function (profile) {
@@ -5322,14 +5361,14 @@ Retorne APENAS um JSON array com 4 notícias reais:
         <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
           <div class="text-[11px] text-slate-400">Retorno Médio (Zona Verde)</div>
           <div class="text-2xl font-bold font-mono ${avgGreen === null ? 'text-slate-400' : avgGreen >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">
-            ${avgGreen === null ? '--' : `${avgGreen >= 0 ? '+' : ''}${avgGreen.toFixed(2)}%`}
+            ${safeNum(avgGreen) === null ? '—' : fmtPctOrDash(avgGreen, 2)}
           </div>
           <div class="text-[11px] text-slate-500 mt-0.5">operações encerradas no verde</div>
         </div>
         <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
           <div class="text-[11px] text-slate-400">Retorno Médio (Pós-Verde)</div>
           <div class="text-2xl font-bold font-mono ${avgLate === null ? 'text-slate-400' : avgLate >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">
-            ${avgLate === null ? '--' : `${avgLate >= 0 ? '+' : ''}${avgLate.toFixed(2)}%`}
+            ${safeNum(avgLate) === null ? '—' : fmtPctOrDash(avgLate, 2)}
           </div>
           <div class="text-[11px] text-slate-500 mt-0.5">operações encerradas tardias</div>
         </div>
@@ -5418,7 +5457,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
         }[fb.status] || 'bg-slate-800 text-slate-400 border-slate-700';
 
         const retLabel = fb.actualReturn !== null && fb.actualReturn !== ''
-          ? `<span class="font-mono font-bold ${Number(fb.actualReturn) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(fb.actualReturn) > 0 ? '+' : ''}${Number(fb.actualReturn).toFixed(2)}%</span>`
+          ? `<span class="font-mono font-bold ${safeNum(fb.actualReturn) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPctOrDash(fb.actualReturn, 2)}</span>`
           : '<span class="text-slate-500">—</span>';
 
         const comp = evaluateUserTradeComparison(rec);
@@ -5776,7 +5815,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
           alerts.push({
             level: 'macro',
             title: `${ev.ticker}: data-com ${ev.dataCom ? formatDateBR(ev.dataCom) : '—'} (ex em ${dLeft === 0 ? 'HOJE' : dLeft + 'd'})`,
-            desc: `Provento anunciado na fonte (Brapi): ${ev.type} de R$ ${Number(ev.value).toFixed(2)}/ação${ev.paymentDate ? ', pagamento ' + formatDateBR(ev.paymentDate) : ''}. Comprar só pelo provento não é dinheiro grátis — o preço tende a cair na data ex.`,
+            desc: `Provento anunciado na fonte (Brapi): ${ev.type}${ev.value !== null && ev.value !== undefined ? ` de ${fmtMoneyOrDash(ev.value, 4)}/ação` : ' (valor não informado pela fonte)'}${ev.paymentDate ? ', pagamento ' + formatDateBR(ev.paymentDate) : ''}. Comprar só pelo provento não é dinheiro grátis — o preço tende a cair na data ex.`,
             actionLabel: 'Ver Dividendos',
             onClick: `closeAlertsModal(); switchTab('quant')`
           });
@@ -5874,11 +5913,11 @@ Retorne APENAS um JSON array com 4 notícias reais:
       box.innerHTML = `
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
           <div class="text-[10px] text-slate-400">Risco Máximo (R$)</div>
-          <div class="font-mono font-bold text-sm text-rose-400 mt-0.5">R$ ${riskMoney.toFixed(2)}</div>
+          <div class="font-mono font-bold text-sm text-rose-400 mt-0.5">${fmtMoneyOrDash(riskMoney)}</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
           <div class="text-[10px] text-slate-400">Distância Stop</div>
-          <div class="font-mono font-bold text-sm text-amber-300 mt-0.5">${stopPct.toFixed(2)}%</div>
+          <div class="font-mono font-bold text-sm text-amber-300 mt-0.5">${fmtPctOrDash(stopPct, 2).replace('+', '')}</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30">
           <div class="text-[10px] text-emerald-300">Qtd. Ideal de Cotas/Ações</div>
@@ -5886,7 +5925,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
         </div>
         <div class="p-3 rounded-xl bg-slate-950 border border-sky-500/30">
           <div class="text-[10px] text-sky-300">Aporte Recomendado</div>
-          <div class="font-mono font-extrabold text-sm text-sky-300 mt-0.5">R$ ${suggestedAlloc.toFixed(2)} <span class="text-[10px] font-normal">(${allocPct.toFixed(1)}%)</span></div>
+          <div class="font-mono font-extrabold text-sm text-sky-300 mt-0.5">${fmtMoneyOrDash(suggestedAlloc)} <span class="text-[10px] font-normal">(${fmtPctOrDash(allocPct, 1).replace('+', '')})</span></div>
         </div>
       `;
     };
@@ -5954,16 +5993,16 @@ Retorne APENAS um JSON array com 4 notícias reais:
               <div class="text-[10px] text-slate-500">${ut.sellDate ? `Saída: ${formatDateShort(ut.sellDate)}` : `Alvo: ${formatDateShort(rec.schedule.sellTargetDate)}`}</div>
             </td>
             <td class="py-3 px-3 text-right font-mono">
-              <div class="text-white font-semibold">R$ ${invested.toFixed(2)}</div>
-              <div class="text-[10px] text-slate-400">${buyPrice ? '@ ' + buyPrice.toFixed(2) : 'preço de entrada n/i'}</div>
+              <div class="text-white font-semibold">${fmtMoneyOrDash(invested)}</div>
+              <div class="text-[10px] text-slate-400">${safeNum(buyPrice) !== null ? '@ ' + fmtNumOrDash(buyPrice) : 'preço de entrada n/i'}</div>
             </td>
             <td class="py-3 px-3 text-right font-mono">
-              <div class="text-sky-300 font-semibold">${currentVal !== null ? 'R$ ' + currentVal.toFixed(2) : 'sem cotação atual'}</div>
-              <div class="text-[10px] text-slate-400">${refPrice !== null ? '@ ' + refPrice.toFixed(2) + (isClosed ? ' (venda)' : ' • ' + fmtAge(mAsset?.quoteTime || mAsset?.updatedAt)) : 'atualize o Mercado'}</div>
+              <div class="text-sky-300 font-semibold">${safeNum(currentVal) !== null ? fmtMoneyOrDash(currentVal) : 'sem cotação atual'}</div>
+              <div class="text-[10px] text-slate-400">${safeNum(refPrice) !== null ? '@ ' + fmtNumOrDash(refPrice) + (isClosed ? ' (venda)' : ' • ' + fmtAge(mAsset?.quoteTime || mAsset?.updatedAt)) : 'atualize o Mercado'}</div>
             </td>
             <td class="py-3 px-3 text-right font-mono font-bold ${pnl === null ? 'text-slate-400' : pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-              <div>${pnl === null ? '—' : (pnl >= 0 ? '+' : '') + 'R$ ' + pnl.toFixed(2)}</div>
-              <div class="text-[10px]">${pnlPct === null ? 'sem cotação' : (pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(2) + '%'}</div>
+              <div>${safeNum(pnl) === null ? '—' : fmtSignedMoneyOrDash(pnl)}</div>
+              <div class="text-[10px]">${safeNum(pnlPct) === null ? 'sem cotação' : fmtPctOrDash(pnlPct, 2)}</div>
             </td>
             <td class="py-3 px-3 text-center">${statusBadge}</td>
             <td class="py-3 px-4 text-right">
@@ -5980,22 +6019,22 @@ Retorne APENAS um JSON array com 4 notícias reais:
       const totalPnlPct = (totalPnl / totalBase) * 100;
       const avgRisk = totalOpenInvested > 0 ? Math.round(weightedRiskSum / totalOpenInvested) : 0;
 
-      document.getElementById('pf-kpi-invested').textContent = `R$ ${totalOpenInvested.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('pf-kpi-invested').textContent = fmtMoneyOrDash(totalOpenInvested);
       document.getElementById('pf-kpi-open-count').textContent = `${openCount} posição(ões) em aberto`;
       document.getElementById('pf-kpi-current').textContent = openCount > 0 && positionsWithoutQuote === openCount
         ? 'sem cotação'
-        : `R$ ${totalOpenCurrent.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        : fmtMoneyOrDash(totalOpenCurrent);
       const curNote = document.getElementById('pf-kpi-current-note');
       if (curNote) curNote.textContent = positionsWithoutQuote
         ? `${positionsWithoutQuote} posição(ões) sem cotação real — fora do valor e do P&L`
         : (oldestQuoteTime ? `cotação mais antiga: ${fmtClock(oldestQuoteTime)} (${fmtAge(oldestQuoteTime)})` : 'só posições com cotação real');
 
       const pnlEl = document.getElementById('pf-kpi-pnl');
-      pnlEl.textContent = `${totalPnl >= 0 ? '+' : ''}R$ ${totalPnl.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      pnlEl.textContent = fmtSignedMoneyOrDash(totalPnl);
       pnlEl.className = `text-2xl sm:text-3xl font-bold font-mono mt-2 ${totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('pf-kpi-pnl-pct').textContent = `${totalPnlPct >= 0 ? '+' : ''}${totalPnlPct.toFixed(2)}% acumulado`;
+      document.getElementById('pf-kpi-pnl-pct').textContent = `${fmtPctOrDash(totalPnlPct, 2)} acumulado`;
 
-      document.getElementById('pf-kpi-risk').textContent = totalOpenInvested > 0 ? `${avgRisk}%` : '--%';
+      document.getElementById('pf-kpi-risk').textContent = totalOpenInvested > 0 ? `${fmtNumOrDash(avgRisk, 0)}%` : '—';
       document.getElementById('pf-kpi-risk-label').textContent = totalOpenInvested > 0
         ? (avgRisk > 40 ? 'índice heurístico elevado (não validado)' : 'índice heurístico (não validado)')
         : 'sem posições abertas';
@@ -6128,7 +6167,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
       const groups = new Map();
       cash.forEach((c) => {
         const exDate = String(c?.exDate || '').slice(0, 10);
-        const rate = Number(c?.rate);
+        const rate = parseFlexibleNumber(c?.rate, NaN);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(exDate) || !(rate > 0)) return;
         if (!groups.has(exDate)) {
           groups.set(exDate, { exDate, comDate: null, totalRate: 0, byLabel: {}, paymentDates: [] });
@@ -6150,8 +6189,8 @@ Retorne APENAS um JSON array com 4 notícias reais:
         ticker: String(q?.symbol || '').toUpperCase(),
         name: q?.longName || q?.shortName || String(q?.symbol || ''),
         currency: q?.currency === 'USD' ? 'US$' : 'R$',
-        price: Number(q?.regularMarketPrice) || null,
-        changeDay: Number(q?.regularMarketChangePercent) || 0,
+        price: safeNum(q?.regularMarketPrice) > 0 ? safeNum(q?.regularMarketPrice) : null,
+        changeDay: safeNum(q?.regularMarketChangePercent) ?? 0,
         quoteTime: q?.regularMarketTime || null,
         series,
         dividends
@@ -6415,17 +6454,20 @@ Retorne APENAS um JSON array com 4 notícias reais:
     }
 
     function pqFmtBRL(v) {
-      return Number.isFinite(v) ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '—';
+      const n = safeNum(v);
+      return n === null ? '—' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function pqFmtPct(v, digits = 1) {
-      if (!Number.isFinite(v)) return '—';
-      const pct = v * 100;
+      const n = safeNum(v);
+      if (n === null) return '—';
+      const pct = n * 100;
       return `${pct >= 0 ? '+' : ''}${pct.toFixed(digits).replace('.', ',')}%`;
     }
 
     function pqPctClass(v) {
-      return !Number.isFinite(v) ? 'text-slate-400' : v >= 0 ? 'text-emerald-400' : 'text-rose-400';
+      const n = safeNum(v);
+      return n === null ? 'text-slate-400' : n >= 0 ? 'text-emerald-400' : 'text-rose-400';
     }
 
     function pqQuoteMetaText(analysis) {
@@ -6527,12 +6569,12 @@ Retorne APENAS um JSON array com 4 notícias reais:
         asset = blankAsset(analysis.ticker, analysis.name || analysis.ticker, 'Ações', 'B3');
         state.marketAssets.unshift(asset);
       }
-      if (analysis.price > 0) asset.price = Number(analysis.price.toFixed(2));
-      asset.changeDay = Number((analysis.changeDay || 0).toFixed(2));
-      if (analysis.dividendStats.yield12m !== null) asset.dy = Number((analysis.dividendStats.yield12m * 100).toFixed(2));
-      if (analysis.stats.volAnnual) asset.volatility = Math.round(analysis.stats.volAnnual * 100);
-      if (analysis.stats.windows.d252 !== null) asset.change12m = Number((analysis.stats.windows.d252 * 100).toFixed(1));
-      if (analysis.stats.windows.d21 !== null) asset.change30d = Number((analysis.stats.windows.d21 * 100).toFixed(1));
+      if (safeNum(analysis.price) > 0) asset.price = Number(safeNum(analysis.price).toFixed(2));
+      asset.changeDay = Number((safeNum(analysis.changeDay) ?? 0).toFixed(2));
+      if (safeNum(analysis.dividendStats.yield12m) !== null) asset.dy = Number((safeNum(analysis.dividendStats.yield12m) * 100).toFixed(2));
+      if (safeNum(analysis.stats.volAnnual)) asset.volatility = Math.round(safeNum(analysis.stats.volAnnual) * 100);
+      if (safeNum(analysis.stats.windows.d252) !== null) asset.change12m = Number((safeNum(analysis.stats.windows.d252) * 100).toFixed(1));
+      if (safeNum(analysis.stats.windows.d21) !== null) asset.change30d = Number((safeNum(analysis.stats.windows.d21) * 100).toFixed(1));
       const closes252 = analysis.series.slice(-252).map((pt) => pt.close);
       if (closes252.length) {
         asset.min52w = Number(Math.min(...closes252).toFixed(2));
@@ -6773,9 +6815,9 @@ Retorne APENAS um JSON array com 4 notícias reais:
         kpi('Retorno 12m (aj.)', pqFmtPct(s.windows.d252), pqPctClass(s.windows.d252)),
         kpi('Retorno 5a (aj.)', pqFmtPct(s.windows.d1260), pqPctClass(s.windows.d1260)),
         kpi('CAGR 10a (aj.)', pqFmtPct(s.cagr), pqPctClass(s.cagr)),
-        kpi('Volatilidade', `${(s.volAnnual * 100).toFixed(0)}% a.a.`, 'text-amber-300'),
+        kpi('Volatilidade', safeNum(s.volAnnual) === null ? '—' : `${fmtNumOrDash(s.volAnnual * 100, 0)}% a.a.`, 'text-amber-300'),
         kpi('Pior queda', pqFmtPct(s.maxDrawdown), 'text-rose-400'),
-        kpi('Dias positivos', s.pctPositiveDays !== null ? `${(s.pctPositiveDays * 100).toFixed(0)}%` : '—', 'text-sky-300'),
+        kpi('Dias positivos', safeNum(s.pctPositiveDays) !== null ? `${fmtNumOrDash(s.pctPositiveDays * 100, 0)}%` : '—', 'text-sky-300'),
         kpi('Yield 12m', ds.hasDividends ? pqFmtPct(ds.yield12m) : '—', 'text-emerald-400')
       ].join('');
       document.getElementById('pq-stats-note').innerHTML =
@@ -6826,7 +6868,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
             tooltip: { backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1 }
           },
           scales: {
-            y: { grace: '8%', grid: { color: 'rgba(51,65,85,0.3)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 }, callback: (v) => `R$ ${v}` } },
+            y: { grace: '8%', grid: { color: 'rgba(51,65,85,0.3)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 }, callback: (v) => fmtMoneyOrDash(v, 2) } },
             x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 9 }, maxTicksLimit: 9, maxRotation: 0 } }
           }
         }
@@ -6973,7 +7015,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
           <td class="py-2.5 px-3 font-mono text-amber-300">${formatDateBR(g.exDate)}</td>
           <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-300">${pqFmtBRL(g.totalRate)}</td>
           <td class="py-2.5 px-3 text-slate-300">${escapeHtml(Object.keys(g.byLabel).join(' + '))}</td>
-          <td class="py-2.5 px-3 text-right font-mono text-slate-200">${g.pctOfPrice !== null ? `${(g.pctOfPrice * 100).toFixed(2).replace('.', ',')}%` : '—'}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-200">${safeNum(g.pctOfPrice) !== null ? fmtPctOrDash(g.pctOfPrice * 100, 2).replace('+', '') : '—'}</td>
           <td class="py-2.5 px-3 text-right font-mono ${pqPctClass(g.exDayMove)}">${pqFmtPct(g.exDayMove, 2)}</td>
           <td class="py-2.5 px-3 font-mono text-slate-300">${g.paymentDates.length ? g.paymentDates.map(formatDateBR).join(', ') : '—'}</td>
         </tr>`).join('');
@@ -6981,7 +7023,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
       if (note) {
         note.innerHTML =
           (ds.medianPctOfPrice !== null && ds.medianExDayMove !== null
-            ? `Neste papel, o provento mediano vale <strong class="text-slate-200">${(ds.medianPctOfPrice * 100).toFixed(1).replace('.', ',')}% do preço</strong> e o preço variou em mediana <strong class="text-slate-200">${pqFmtPct(ds.medianExDayMove)}</strong> no dia ex — comprar só pelo dividendo não é dinheiro grátis, porque o ajuste acontece na data ex. `
+            ? `Neste papel, o provento mediano vale <strong class="text-slate-200">${fmtPctOrDash(ds.medianPctOfPrice * 100, 1).replace('+', '')} do preço</strong> e o preço variou em mediana <strong class="text-slate-200">${pqFmtPct(ds.medianExDayMove)}</strong> no dia ex — comprar só pelo dividendo não é dinheiro grátis, porque o ajuste acontece na data ex. `
             : '') +
           `JCP sofre retenção de IR na fonte; dividendo tem tratamento tributário próprio — confira o valor líquido no informe da sua corretora. ` +
           `Nos padrões e probabilidades desta aba, os proventos já estão dentro do preço ajustado (reinvestidos).`;
@@ -7072,11 +7114,12 @@ Retorne APENAS um JSON array com 4 notícias reais:
       if (!row || !row.ticker) return;
       const asset = (state.marketAssets || []).find((a) => a.ticker === row.ticker);
       if (!asset) return;
-      asset.price = Number(row.price);
-      if (row.change_day !== null && row.change_day !== undefined) asset.changeDay = Number(row.change_day);
-      if (row.min_52w) asset.min52w = Number(row.min_52w);
-      if (row.max_52w) asset.max52w = Number(row.max_52w);
-      if (row.pl) asset.plOrPvp = Number(row.pl);
+      if (!(safeNum(row.price) > 0)) return;
+      asset.price = safeNum(row.price);
+      if (safeNum(row.change_day) !== null) asset.changeDay = safeNum(row.change_day);
+      if (safeNum(row.min_52w) !== null) asset.min52w = safeNum(row.min_52w);
+      if (safeNum(row.max_52w) !== null) asset.max52w = safeNum(row.max_52w);
+      if (safeNum(row.pl) !== null) asset.plOrPvp = safeNum(row.pl);
       asset.dataSource = 'Coletor Supabase (Brapi)';
       asset.quoteTime = row.quote_time || row.updated_at || null;
       asset.updatedAt = row.updated_at || new Date().toISOString();
@@ -7121,7 +7164,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
         quotesRes.data.forEach(applyCollectorQuote);
         (macroRes.data || []).forEach((m) => {
           const item = (state.macroIndicators || []).find((x) => x.symbol === m.key || x.label === m.label);
-          if (item) { item.value = m.value; if (m.change_pct !== null && m.change_pct !== undefined) item.changePct = Number(m.change_pct); item.updatedAt = m.updated_at || new Date().toISOString(); item.source = 'Coletor Supabase'; }
+          if (item) { item.value = m.value; if (safeNum(m.change_pct) !== null) item.changePct = safeNum(m.change_pct); item.updatedAt = m.updated_at || new Date().toISOString(); item.source = 'Coletor Supabase'; }
         });
         (newsRes.data || []).forEach(applyCollectorNews);
         state.feedItems.sort((a, b) => new Date(b.publishedAt || b.collectedAt || 0) - new Date(a.publishedAt || a.collectedAt || 0));
@@ -7155,7 +7198,7 @@ Retorne APENAS um JSON array com 4 notícias reais:
           .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pulsequant_macro' }, (payload) => {
             const m = payload.new;
             const item = (state.macroIndicators || []).find((x) => x.symbol === m.key || x.label === m.label);
-            if (item) { item.value = m.value; if (m.change_pct !== null && m.change_pct !== undefined) item.changePct = Number(m.change_pct); item.updatedAt = m.updated_at || new Date().toISOString(); item.source = 'Coletor Supabase'; }
+            if (item) { item.value = m.value; if (safeNum(m.change_pct) !== null) item.changePct = safeNum(m.change_pct); item.updatedAt = m.updated_at || new Date().toISOString(); item.source = 'Coletor Supabase'; }
             scheduleCollectorRender();
           })
           .subscribe((status) => {
